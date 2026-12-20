@@ -84,11 +84,12 @@ async function createProject(unityEditor: UnityEditor, projectDirectory: string,
         '--no-cloud',
         '--non-interactive',
     ];
+    const startedAt = Date.now();
     const result = await cli.Run(args, { stream: true });
 
     if (result.exitCode !== 0) {
         const output = `${result.stdout}\n${result.stderr}`.trim();
-        const licenseLine = PrintEditorLog(output);
+        const licenseLine = PrintEditorLog(output, startedAt);
         // the output goes into the message, so a failure a rerun can clear is classified from it
         throw new Error(`unity ${args.join(' ')} failed with exit code ${result.exitCode}\n${output}${licenseLine ? `\n${licenseLine}` : ''}`);
     }
