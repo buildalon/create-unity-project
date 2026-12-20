@@ -5778,7 +5778,7 @@ var require_client_h1 = __commonJS({
       kResume,
       kHTTPContext
     } = require_symbols();
-    var constants4 = require_constants2();
+    var constants3 = require_constants2();
     var EMPTY_BUF = Buffer.alloc(0);
     var FastBuffer = Buffer[Symbol.species];
     var addListener = util.addListener;
@@ -5853,7 +5853,7 @@ var require_client_h1 = __commonJS({
       constructor(client, socket, { exports: exports3 }) {
         assert(Number.isFinite(client[kMaxHeadersSize]) && client[kMaxHeadersSize] > 0);
         this.llhttp = exports3;
-        this.ptr = this.llhttp.llhttp_alloc(constants4.TYPE.RESPONSE);
+        this.ptr = this.llhttp.llhttp_alloc(constants3.TYPE.RESPONSE);
         this.client = client;
         this.socket = socket;
         this.timeout = null;
@@ -5948,11 +5948,11 @@ var require_client_h1 = __commonJS({
             currentBufferRef = null;
           }
           const offset = llhttp.llhttp_get_error_pos(this.ptr) - currentBufferPtr;
-          if (ret !== constants4.ERROR.OK) {
+          if (ret !== constants3.ERROR.OK) {
             const body = data.subarray(offset);
-            if (ret === constants4.ERROR.PAUSED_UPGRADE) {
+            if (ret === constants3.ERROR.PAUSED_UPGRADE) {
               this.onUpgrade(body);
-            } else if (ret === constants4.ERROR.PAUSED) {
+            } else if (ret === constants3.ERROR.PAUSED) {
               this.paused = true;
               socket.unshift(body);
             } else {
@@ -5987,10 +5987,10 @@ var require_client_h1 = __commonJS({
         } finally {
           currentParser = null;
         }
-        if (ret === constants4.ERROR.OK) {
+        if (ret === constants3.ERROR.OK) {
           return null;
         }
-        if (ret === constants4.ERROR.PAUSED || ret === constants4.ERROR.PAUSED_UPGRADE) {
+        if (ret === constants3.ERROR.PAUSED || ret === constants3.ERROR.PAUSED_UPGRADE) {
           this.paused = true;
           return null;
         }
@@ -6007,7 +6007,7 @@ var require_client_h1 = __commonJS({
           const len = new Uint8Array(llhttp.memory.buffer, ptr).indexOf(0);
           message = "Response does not match the HTTP/1.1 protocol (" + Buffer.from(llhttp.memory.buffer, ptr, len).toString() + ")";
         }
-        return new HTTPParserError(message, constants4.ERROR[ret], data);
+        return new HTTPParserError(message, constants3.ERROR[ret], data);
       }
       destroy() {
         assert(this.ptr != null);
@@ -6187,7 +6187,7 @@ var require_client_h1 = __commonJS({
           socket[kBlocking] = false;
           client[kResume]();
         }
-        return pause ? constants4.ERROR.PAUSED : 0;
+        return pause ? constants3.ERROR.PAUSED : 0;
       }
       onBody(buf) {
         const { client, socket, statusCode, maxResponseSize } = this;
@@ -6209,7 +6209,7 @@ var require_client_h1 = __commonJS({
         }
         this.bytesRead += buf.length;
         if (request.onData(buf) === false) {
-          return constants4.ERROR.PAUSED;
+          return constants3.ERROR.PAUSED;
         }
       }
       onMessageComplete() {
@@ -6245,13 +6245,13 @@ var require_client_h1 = __commonJS({
         if (socket[kWriting]) {
           assert(client[kRunning] === 0);
           util.destroy(socket, new InformationalError("reset"));
-          return constants4.ERROR.PAUSED;
+          return constants3.ERROR.PAUSED;
         } else if (!shouldKeepAlive) {
           util.destroy(socket, new InformationalError("reset"));
-          return constants4.ERROR.PAUSED;
+          return constants3.ERROR.PAUSED;
         } else if (socket[kReset] && client[kRunning] === 0) {
           util.destroy(socket, new InformationalError("reset"));
-          return constants4.ERROR.PAUSED;
+          return constants3.ERROR.PAUSED;
         } else if (client[kPipelining] == null || client[kPipelining] === 1) {
           setImmediate(() => client[kResume]());
         } else {
@@ -25532,10 +25532,10 @@ var require_truncate = __commonJS({
   "node_modules/semver/functions/truncate.js"(exports2, module2) {
     "use strict";
     var parse = require_parse2();
-    var constants4 = require_constants6();
+    var constants3 = require_constants6();
     var SemVer = require_semver();
     var truncate = (version, truncation, options) => {
-      if (!constants4.RELEASE_TYPES.includes(truncation)) {
+      if (!constants3.RELEASE_TYPES.includes(truncation)) {
         return null;
       }
       const clonedVersion = cloneInputVersion(version, options);
@@ -26775,7 +26775,7 @@ var require_semver2 = __commonJS({
   "node_modules/semver/index.js"(exports2, module2) {
     "use strict";
     var internalRe = require_re();
-    var constants4 = require_constants6();
+    var constants3 = require_constants6();
     var SemVer = require_semver();
     var identifiers = require_identifiers();
     var parse = require_parse2();
@@ -26859,8 +26859,8 @@ var require_semver2 = __commonJS({
       re: internalRe.re,
       src: internalRe.src,
       tokens: internalRe.t,
-      SEMVER_SPEC_VERSION: constants4.SEMVER_SPEC_VERSION,
-      RELEASE_TYPES: constants4.RELEASE_TYPES,
+      SEMVER_SPEC_VERSION: constants3.SEMVER_SPEC_VERSION,
+      RELEASE_TYPES: constants3.RELEASE_TYPES,
       compareIdentifiers: identifiers.compareIdentifiers,
       rcompareIdentifiers: identifiers.rcompareIdentifiers
     };
@@ -31150,8 +31150,8 @@ var require_failure_markers = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.GRADLE_DOWNLOAD_FAILURE = exports2.TRANSIENT_FAILURE_MARKER = exports2.LICENSE_EXHAUSTED_MARKER = void 0;
-    exports2.ClassifyFailure = ClassifyFailure2;
-    exports2.FindLicenseExhaustedLine = FindLicenseExhaustedLine2;
+    exports2.ClassifyFailure = ClassifyFailure3;
+    exports2.FindLicenseExhaustedLine = FindLicenseExhaustedLine;
     exports2.FindGradleDownloadLine = FindGradleDownloadLine;
     exports2.ReportFailure = ReportFailure;
     var logging_1 = require_logging();
@@ -31163,7 +31163,7 @@ var require_failure_markers = __commonJS({
     var TRANSIENT_PATTERN = /HTTP 5\d\d|Bad Gateway|Service Unavailable|Gateway Time-?out|ECONNRESET|ECONNABORTED|ETIMEDOUT|EAI_AGAIN|socket hang up|retryable exit code/i;
     var GRADLE_DOWNLOAD_PATTERN = /could not resolve plugin artifact|Failed to get resource: (?:GET|HEAD)|Received status code (?:429|5\d\d)|Could not (?:GET|HEAD) '/i;
     exports2.GRADLE_DOWNLOAD_FAILURE = "Gradle could not download a dependency";
-    function ClassifyFailure2(message) {
+    function ClassifyFailure3(message) {
       const primary = message.split("\nBefore the fallback:")[0] ?? message;
       if (primary.includes(exports2.GRADLE_DOWNLOAD_FAILURE)) {
         return exports2.TRANSIENT_FAILURE_MARKER;
@@ -31176,8 +31176,8 @@ var require_failure_markers = __commonJS({
       }
       return void 0;
     }
-    function FindLicenseExhaustedLine2(lines) {
-      return lines.map((line) => line.trim()).find((line) => ClassifyFailure2(line) === exports2.LICENSE_EXHAUSTED_MARKER);
+    function FindLicenseExhaustedLine(lines) {
+      return lines.map((line) => line.trim()).find((line) => ClassifyFailure3(line) === exports2.LICENSE_EXHAUSTED_MARKER);
     }
     function FindGradleDownloadLine(lines) {
       return lines.map((line) => line.trim()).find((line) => GRADLE_DOWNLOAD_PATTERN.test(line));
@@ -31188,7 +31188,7 @@ var require_failure_markers = __commonJS({
         logging_1.Logger.instance.annotate(logging_1.LogLevel.ERROR, message, void 0, void 0, void 0, void 0, void 0, error2.title);
         return;
       }
-      const marker = error2 instanceof unity_cli_1.UnityCliError && error2.exitCode === unity_cli_1.UNITY_CLI_TESTS_FAILED_EXIT_CODE ? void 0 : ClassifyFailure2(message);
+      const marker = error2 instanceof unity_cli_1.UnityCliError && error2.exitCode === unity_cli_1.UNITY_CLI_TESTS_FAILED_EXIT_CODE ? void 0 : ClassifyFailure3(message);
       if (marker) {
         logging_1.Logger.instance.annotate(logging_1.LogLevel.INFO, `Retryable failure: ${message}`, void 0, void 0, void 0, void 0, void 0, marker);
       }
@@ -31467,21 +31467,21 @@ Full line: ${fullTelemetryLine}`;
       }
       const projectRootAbsolute = projectPath ? path4.resolve(projectPath) : void 0;
       const normalizedProject = projectRootAbsolute ? normalizePathSlashes(projectRootAbsolute) : void 0;
-      const isAbsolute2 = path4.isAbsolute(trimmed);
-      const absoluteFile = normalizePathSlashes(isAbsolute2 ? trimmed : projectRootAbsolute ? path4.resolve(projectRootAbsolute, trimmed) : trimmed);
+      const isAbsolute = path4.isAbsolute(trimmed);
+      const absoluteFile = normalizePathSlashes(isAbsolute ? trimmed : projectRootAbsolute ? path4.resolve(projectRootAbsolute, trimmed) : trimmed);
       if (!normalizedProject) {
         return { absoluteFile, annotationFile: normalizePathSlashes(trimmed) };
       }
       if (!isFileUnderProjectPath(absoluteFile, normalizedProject)) {
         return { absoluteFile };
       }
-      const relative2 = normalizePathSlashes(path4.relative(normalizedProject, absoluteFile));
-      if (!relative2 || relative2.startsWith("../")) {
+      const relative = normalizePathSlashes(path4.relative(normalizedProject, absoluteFile));
+      if (!relative || relative.startsWith("../")) {
         return { absoluteFile };
       }
       return {
         absoluteFile,
-        annotationFile: relative2
+        annotationFile: relative
       };
     }
     function parsePlainLogIssue(line) {
@@ -35715,17 +35715,26 @@ var MAX_LINES = 200;
 var MAX_LINE_LENGTH = 4096;
 var MAX_TAIL_LENGTH = 256 * 1024;
 var CHUNK_SIZE = 64 * 1024;
-function PrintEditorLog(output, startedAt) {
-  const logPath = output.match(/See log: ([^\r\n]+\.log)/)?.[1];
-  if (!logPath) {
-    return void 0;
+var CHUNK_OVERLAP = 64;
+function GetEditorLogFolders() {
+  try {
+    return new Set(fs3.readdirSync(os5.tmpdir()).filter((name) => name.startsWith("unity-hub-cli-create-")));
+  } catch {
+    return /* @__PURE__ */ new Set();
   }
+}
+function PrintEditorLog(output, earlierFolders) {
+  const folder = output.match(/See log: [^\r\n]*[\\/](unity-hub-cli-create-[\w-]+)[\\/]Editor\.log/)?.[1];
+  if (!folder || earlierFolders.has(folder)) {
+    return false;
+  }
+  const logPath = path.join(os5.tmpdir(), folder, "Editor.log");
   let log;
   try {
-    log = readLog(logPath, startedAt);
+    log = readLog(logPath);
   } catch (error2) {
     warning(`Could not read the Unity editor log at ${logPath}: ${error2 instanceof Error ? error2.message : String(error2)}`);
-    return void 0;
+    return false;
   }
   const token = (0, import_crypto.randomUUID)();
   startGroup(`Unity editor log, last ${log.tail.length} of ${log.total} lines: ${logPath}`);
@@ -35733,51 +35742,51 @@ function PrintEditorLog(output, startedAt) {
   info(log.tail.join("\n"));
   info(`::${token}::`);
   endGroup();
-  return log.licenseLine;
+  return log.licenseExhausted;
 }
-function readLog(logPath, startedAt) {
-  const realPath = fs3.realpathSync.native(logPath);
-  const relative2 = path.relative(fs3.realpathSync.native(os5.tmpdir()), realPath);
-  if (relative2.split(path.sep)[0] === ".." || path.isAbsolute(relative2)) {
-    throw new Error("it is not in the temp directory");
-  }
-  const file = fs3.openSync(realPath, fs3.constants.O_RDONLY | (fs3.constants.O_NONBLOCK ?? 0));
-  try {
-    const stats = fs3.fstatSync(file);
-    if (!stats.isFile() || stats.mtimeMs < Math.floor(startedAt / 1e3) * 1e3) {
-      throw new Error("it is not a log this command wrote");
+function readLog(logPath) {
+  const tail = [];
+  let tailLength = 0;
+  let total = 0;
+  let licenseExhausted = false;
+  const addLine = (text) => {
+    const line = (0, import_unity_cli.SanitizeLogText)(cutLine(text));
+    total++;
+    tail.push(line);
+    tailLength += line.length;
+    while (tail.length > MAX_LINES || tailLength > MAX_TAIL_LENGTH) {
+      tailLength -= tail.shift().length;
     }
-    const tail = [];
-    let tailLength = 0;
-    let total = 0;
-    let licenseLine = void 0;
-    const addLine = (text) => {
-      const line = (0, import_unity_cli.SanitizeLogText)(text.length > MAX_LINE_LENGTH ? `${text.slice(0, MAX_LINE_LENGTH).replace(/\S+$/, "")}[line cut]` : text);
-      total++;
-      licenseLine ??= (0, import_failure_markers.FindLicenseExhaustedLine)([line]);
-      tail.push(line);
-      tailLength += line.length;
-      while (tail.length > MAX_LINES || tailLength > MAX_TAIL_LENGTH) {
-        tailLength -= tail.shift().length;
-      }
-    };
+  };
+  const file = fs3.openSync(logPath, "r");
+  try {
     const decoder = new import_string_decoder.StringDecoder("utf8");
     const chunk = Buffer.alloc(CHUNK_SIZE);
+    let overlap = "";
     let pending = "";
     let count;
     while ((count = fs3.readSync(file, chunk, 0, CHUNK_SIZE, null)) > 0) {
-      const lines = (pending + decoder.write(chunk.subarray(0, count))).split("\n");
+      const text = decoder.write(chunk.subarray(0, count));
+      licenseExhausted ||= (0, import_failure_markers.ClassifyFailure)(overlap + text) === import_failure_markers.LICENSE_EXHAUSTED_MARKER;
+      overlap = (overlap + text).slice(-CHUNK_OVERLAP);
+      const lines = (pending + text).split("\n");
       pending = lines.pop().slice(0, MAX_LINE_LENGTH + 1);
       lines.forEach((line) => addLine(line.replace(/\r$/, "")));
     }
-    pending += decoder.end();
     if (pending) {
       addLine(pending);
     }
-    return { tail, total, licenseLine };
   } finally {
     fs3.closeSync(file);
   }
+  return { tail, total, licenseExhausted };
+}
+function cutLine(line) {
+  if (line.length <= MAX_LINE_LENGTH) {
+    return line;
+  }
+  const start = line.slice(0, MAX_LINE_LENGTH);
+  return `${start.slice(0, Math.max(start.lastIndexOf(" "), start.lastIndexOf("	")) + 1)}[line cut]`;
 }
 
 // src/templates.ts
@@ -35906,15 +35915,14 @@ async function createProject(unityEditor, projectDirectory, projectName, project
     "--no-cloud",
     "--non-interactive"
   ];
-  const startedAt = Date.now();
+  const earlierLogFolders = GetEditorLogFolders();
   const result = await cli.Run(args, { stream: true });
   if (result.exitCode !== 0) {
     const output = `${result.stdout}
 ${result.stderr}`.trim();
-    const licenseLine = PrintEditorLog(output, startedAt);
+    const licenseExhausted = PrintEditorLog(output, earlierLogFolders);
     throw new Error(`unity ${args.join(" ")} failed with exit code ${result.exitCode}
-${output}${licenseLine ? `
-${licenseLine}` : ""}`);
+${output}${licenseExhausted ? "\nThe editor log names no free seats" : ""}`);
   }
   if (!fs5.existsSync(path3.join(projectPath, "ProjectSettings", "ProjectVersion.txt"))) {
     throw new Error(`The Unity CLI did not create a project at ${projectPath}`);
