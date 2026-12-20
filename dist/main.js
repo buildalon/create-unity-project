@@ -5778,7 +5778,7 @@ var require_client_h1 = __commonJS({
       kResume,
       kHTTPContext
     } = require_symbols();
-    var constants3 = require_constants2();
+    var constants4 = require_constants2();
     var EMPTY_BUF = Buffer.alloc(0);
     var FastBuffer = Buffer[Symbol.species];
     var addListener = util.addListener;
@@ -5853,7 +5853,7 @@ var require_client_h1 = __commonJS({
       constructor(client, socket, { exports: exports3 }) {
         assert(Number.isFinite(client[kMaxHeadersSize]) && client[kMaxHeadersSize] > 0);
         this.llhttp = exports3;
-        this.ptr = this.llhttp.llhttp_alloc(constants3.TYPE.RESPONSE);
+        this.ptr = this.llhttp.llhttp_alloc(constants4.TYPE.RESPONSE);
         this.client = client;
         this.socket = socket;
         this.timeout = null;
@@ -5948,11 +5948,11 @@ var require_client_h1 = __commonJS({
             currentBufferRef = null;
           }
           const offset = llhttp.llhttp_get_error_pos(this.ptr) - currentBufferPtr;
-          if (ret !== constants3.ERROR.OK) {
+          if (ret !== constants4.ERROR.OK) {
             const body = data.subarray(offset);
-            if (ret === constants3.ERROR.PAUSED_UPGRADE) {
+            if (ret === constants4.ERROR.PAUSED_UPGRADE) {
               this.onUpgrade(body);
-            } else if (ret === constants3.ERROR.PAUSED) {
+            } else if (ret === constants4.ERROR.PAUSED) {
               this.paused = true;
               socket.unshift(body);
             } else {
@@ -5987,10 +5987,10 @@ var require_client_h1 = __commonJS({
         } finally {
           currentParser = null;
         }
-        if (ret === constants3.ERROR.OK) {
+        if (ret === constants4.ERROR.OK) {
           return null;
         }
-        if (ret === constants3.ERROR.PAUSED || ret === constants3.ERROR.PAUSED_UPGRADE) {
+        if (ret === constants4.ERROR.PAUSED || ret === constants4.ERROR.PAUSED_UPGRADE) {
           this.paused = true;
           return null;
         }
@@ -6007,7 +6007,7 @@ var require_client_h1 = __commonJS({
           const len = new Uint8Array(llhttp.memory.buffer, ptr).indexOf(0);
           message = "Response does not match the HTTP/1.1 protocol (" + Buffer.from(llhttp.memory.buffer, ptr, len).toString() + ")";
         }
-        return new HTTPParserError(message, constants3.ERROR[ret], data);
+        return new HTTPParserError(message, constants4.ERROR[ret], data);
       }
       destroy() {
         assert(this.ptr != null);
@@ -6187,7 +6187,7 @@ var require_client_h1 = __commonJS({
           socket[kBlocking] = false;
           client[kResume]();
         }
-        return pause ? constants3.ERROR.PAUSED : 0;
+        return pause ? constants4.ERROR.PAUSED : 0;
       }
       onBody(buf) {
         const { client, socket, statusCode, maxResponseSize } = this;
@@ -6209,7 +6209,7 @@ var require_client_h1 = __commonJS({
         }
         this.bytesRead += buf.length;
         if (request.onData(buf) === false) {
-          return constants3.ERROR.PAUSED;
+          return constants4.ERROR.PAUSED;
         }
       }
       onMessageComplete() {
@@ -6245,13 +6245,13 @@ var require_client_h1 = __commonJS({
         if (socket[kWriting]) {
           assert(client[kRunning] === 0);
           util.destroy(socket, new InformationalError("reset"));
-          return constants3.ERROR.PAUSED;
+          return constants4.ERROR.PAUSED;
         } else if (!shouldKeepAlive) {
           util.destroy(socket, new InformationalError("reset"));
-          return constants3.ERROR.PAUSED;
+          return constants4.ERROR.PAUSED;
         } else if (socket[kReset] && client[kRunning] === 0) {
           util.destroy(socket, new InformationalError("reset"));
-          return constants3.ERROR.PAUSED;
+          return constants4.ERROR.PAUSED;
         } else if (client[kPipelining] == null || client[kPipelining] === 1) {
           setImmediate(() => client[kResume]());
         } else {
@@ -25532,10 +25532,10 @@ var require_truncate = __commonJS({
   "node_modules/semver/functions/truncate.js"(exports2, module2) {
     "use strict";
     var parse = require_parse2();
-    var constants3 = require_constants6();
+    var constants4 = require_constants6();
     var SemVer = require_semver();
     var truncate = (version, truncation, options) => {
-      if (!constants3.RELEASE_TYPES.includes(truncation)) {
+      if (!constants4.RELEASE_TYPES.includes(truncation)) {
         return null;
       }
       const clonedVersion = cloneInputVersion(version, options);
@@ -26775,7 +26775,7 @@ var require_semver2 = __commonJS({
   "node_modules/semver/index.js"(exports2, module2) {
     "use strict";
     var internalRe = require_re();
-    var constants3 = require_constants6();
+    var constants4 = require_constants6();
     var SemVer = require_semver();
     var identifiers = require_identifiers();
     var parse = require_parse2();
@@ -26859,8 +26859,8 @@ var require_semver2 = __commonJS({
       re: internalRe.re,
       src: internalRe.src,
       tokens: internalRe.t,
-      SEMVER_SPEC_VERSION: constants3.SEMVER_SPEC_VERSION,
-      RELEASE_TYPES: constants3.RELEASE_TYPES,
+      SEMVER_SPEC_VERSION: constants4.SEMVER_SPEC_VERSION,
+      RELEASE_TYPES: constants4.RELEASE_TYPES,
       compareIdentifiers: identifiers.compareIdentifiers,
       rcompareIdentifiers: identifiers.rcompareIdentifiers
     };
@@ -35720,15 +35720,14 @@ function GetEditorLogFolders() {
   try {
     return new Set(fs3.readdirSync(os5.tmpdir()).filter((name) => name.startsWith("unity-hub-cli-create-")));
   } catch {
-    return /* @__PURE__ */ new Set();
+    return void 0;
   }
 }
 function PrintEditorLog(output, earlierFolders) {
-  const folder = output.match(/See log: [^\r\n]*[\\/](unity-hub-cli-create-[\w-]+)[\\/]Editor\.log/)?.[1];
-  if (!folder || earlierFolders.has(folder)) {
+  const [, logPath, folder] = output.match(/See log: ([^\r\n]+[\\/](unity-hub-cli-create-[\w-]+)[\\/]Editor\.log)/) ?? [];
+  if (!logPath || !folder || !earlierFolders || earlierFolders.has(folder)) {
     return false;
   }
-  const logPath = path.join(os5.tmpdir(), folder, "Editor.log");
   let log;
   try {
     log = readLog(logPath);
@@ -35753,13 +35752,14 @@ function readLog(logPath) {
     const line = (0, import_unity_cli.SanitizeLogText)(cutLine(text));
     total++;
     tail.push(line);
-    tailLength += line.length;
+    tailLength += Buffer.byteLength(line) + 1;
     while (tail.length > MAX_LINES || tailLength > MAX_TAIL_LENGTH) {
-      tailLength -= tail.shift().length;
+      tailLength -= Buffer.byteLength(tail.shift()) + 1;
     }
   };
-  const file = fs3.openSync(logPath, "r");
+  const file = fs3.openSync(logPath, fs3.constants.O_RDONLY | (fs3.constants.O_NONBLOCK ?? 0));
   try {
+    verifyLog(file, logPath);
     const decoder = new import_string_decoder.StringDecoder("utf8");
     const chunk = Buffer.alloc(CHUNK_SIZE);
     let overlap = "";
@@ -35780,6 +35780,21 @@ function readLog(logPath) {
     fs3.closeSync(file);
   }
   return { tail, total, licenseExhausted };
+}
+function verifyLog(file, logPath) {
+  const folder = path.dirname(logPath);
+  const opened = fs3.fstatSync(file, { bigint: true });
+  const named = fs3.lstatSync(logPath, { bigint: true });
+  const folderStats = fs3.lstatSync(folder);
+  if (!opened.isFile() || !named.isFile() || opened.ino !== named.ino || opened.dev !== named.dev) {
+    throw new Error("it is not a regular file");
+  }
+  if (!folderStats.isDirectory() || process.getuid && folderStats.uid !== process.getuid()) {
+    throw new Error("its folder is not a directory of this user");
+  }
+  if (fs3.realpathSync.native(path.dirname(folder)) !== fs3.realpathSync.native(os5.tmpdir())) {
+    throw new Error("it is not in the temp directory");
+  }
 }
 function cutLine(line) {
   if (line.length <= MAX_LINE_LENGTH) {

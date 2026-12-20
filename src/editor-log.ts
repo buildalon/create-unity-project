@@ -9,6 +9,7 @@ import { ClassifyFailure, LICENSE_EXHAUSTED_MARKER } from '@rage-against-the-pix
 
 const MAX_LINES = 200;
 const MAX_LINE_LENGTH = 4096;
+/** In bytes, line breaks included. */
 const MAX_TAIL_LENGTH = 256 * 1024;
 const CHUNK_SIZE = 64 * 1024;
 /** Longer than any phrase that names an exhausted license, so one that crosses two chunks is still found. */
@@ -17,30 +18,29 @@ const CHUNK_OVERLAP = 64;
 /**
  * List the temp folders the Unity CLI keeps editor logs of project creation in.
  * Taken before a command, it tells the folder of that command from those of earlier ones.
+ * @returns The folder names, or undefined when the temp directory can't be listed.
  */
-export function GetEditorLogFolders(): Set<string> {
+export function GetEditorLogFolders(): Set<string> | undefined {
     try {
         return new Set(fs.readdirSync(os.tmpdir()).filter(name => name.startsWith('unity-hub-cli-create-')));
     } catch {
-        return new Set();
+        return undefined;
     }
 }
 
 /**
  * Print the end of the editor log a failed Unity CLI command names, which is a temp file that is gone after the job.
  * @param output The output of the Unity CLI command.
- * @param earlierFolders The log folders that existed before the command started.
+ * @param earlierFolders The log folders that existed before the command started. Without them, no log is read.
  * @returns Whether the log names an exhausted license seat.
  */
-export function PrintEditorLog(output: string, earlierFolders: Set<string>): boolean {
-    // only the folder name comes from the output, so it can't lead to another file on the runner
-    const folder = output.match(/See log: [^\r\n]*[\\/](unity-hub-cli-create-[\w-]+)[\\/]Editor\.log/)?.[1];
+export function PrintEditorLog(output: string, earlierFolders: Set<string> | undefined): boolean {
+    const [, logPath, folder] = output.match(/See log: ([^\r\n]+[\\/](unity-hub-cli-create-[\w-]+)[\\/]Editor\.log)/) ?? [];
 
-    if (!folder || earlierFolders.has(folder)) {
+    if (!logPath || !folder || !earlierFolders || earlierFolders.has(folder)) {
         return false;
     }
 
-    const logPath = path.join(os.tmpdir(), folder, 'Editor.log');
     let log: { tail: string[]; total: number; licenseExhausted: boolean };
 
     try {
@@ -74,16 +74,18 @@ function readLog(logPath: string) {
         const line = SanitizeLogText(cutLine(text));
         total++;
         tail.push(line);
-        tailLength += line.length;
+        tailLength += Buffer.byteLength(line) + 1;
 
         while (tail.length > MAX_LINES || tailLength > MAX_TAIL_LENGTH) {
-            tailLength -= tail.shift()!.length;
+            tailLength -= Buffer.byteLength(tail.shift()!) + 1;
         }
     };
 
-    const file = fs.openSync(logPath, 'r');
+    // a pipe in place of the log must not block the open
+    const file = fs.openSync(logPath, fs.constants.O_RDONLY | (fs.constants.O_NONBLOCK ?? 0));
 
     try {
+        verifyLog(file, logPath);
         const decoder = new StringDecoder('utf8');
         const chunk = Buffer.alloc(CHUNK_SIZE);
         let overlap = '';
@@ -108,6 +110,31 @@ function readLog(logPath: string) {
     }
 
     return { tail, total, licenseExhausted };
+}
+
+/**
+ * Make sure an opened log is a regular file in a log folder of this user in the temp directory, and that no link led to
+ * it: the path comes from command output, and the log is printed to a workflow log anyone may read.
+ * @param file The opened log.
+ * @param logPath The path it was opened with.
+ */
+function verifyLog(file: number, logPath: string): void {
+    const folder = path.dirname(logPath);
+    const opened = fs.fstatSync(file, { bigint: true });
+    const named = fs.lstatSync(logPath, { bigint: true });
+    const folderStats = fs.lstatSync(folder);
+
+    if (!opened.isFile() || !named.isFile() || opened.ino !== named.ino || opened.dev !== named.dev) {
+        throw new Error('it is not a regular file');
+    }
+
+    if (!folderStats.isDirectory() || (process.getuid && folderStats.uid !== process.getuid())) {
+        throw new Error('its folder is not a directory of this user');
+    }
+
+    if (fs.realpathSync.native(path.dirname(folder)) !== fs.realpathSync.native(os.tmpdir())) {
+        throw new Error('it is not in the temp directory');
+    }
 }
 
 /**
