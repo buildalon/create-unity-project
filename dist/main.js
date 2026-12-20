@@ -19466,7 +19466,7 @@ var require_github_actions_ci = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.GitHubActionsLoggerProvider = exports2.GitHubAnnotationLevel = void 0;
     exports2.isUnityCliWorkflowSummaryEnabled = isUnityCliWorkflowSummaryEnabled;
-    var fs5 = __importStar(require("fs"));
+    var fs6 = __importStar(require("fs"));
     var GitHubAnnotationLevel;
     (function(GitHubAnnotationLevel2) {
       GitHubAnnotationLevel2["Notice"] = "notice";
@@ -19544,21 +19544,21 @@ var require_github_actions_ci = __commonJS({
       setEnvironmentVariable(name, value) {
         const githubEnv = process.env.GITHUB_ENV;
         if (githubEnv && !/[\r\n]/.test(`${name}${value}`)) {
-          fs5.appendFileSync(githubEnv, `${name}=${value}
+          fs6.appendFileSync(githubEnv, `${name}=${value}
 `, { encoding: "utf8" });
         }
       }
       setOutput(name, value) {
         const githubOutput = process.env.GITHUB_OUTPUT;
         if (githubOutput && !/[\r\n]/.test(`${name}${value}`)) {
-          fs5.appendFileSync(githubOutput, `${name}=${value}
+          fs6.appendFileSync(githubOutput, `${name}=${value}
 `, { encoding: "utf8" });
         }
       }
       addPath(directory) {
         const githubPath = process.env.GITHUB_PATH;
         if (githubPath && !/[\r\n]/.test(directory)) {
-          fs5.appendFileSync(githubPath, `${directory}
+          fs6.appendFileSync(githubPath, `${directory}
 `, { encoding: "utf8" });
         }
       }
@@ -19567,7 +19567,7 @@ var require_github_actions_ci = __commonJS({
         if (!githubSummary) {
           return;
         }
-        fs5.appendFileSync(githubSummary, summary2, { encoding: "utf8" });
+        fs6.appendFileSync(githubSummary, summary2, { encoding: "utf8" });
       }
       getMarkdownByteLimit(target) {
         if (target === "workflow-summary" && isUnityCliWorkflowSummaryEnabled()) {
@@ -23601,7 +23601,7 @@ var require_utilities = __commonJS({
     exports2.Sha256FileHex = Sha256FileHex;
     exports2.DownloadFile = DownloadFile;
     exports2.HashFileHex = HashFileHex;
-    exports2.SanitizeLogText = SanitizeLogText;
+    exports2.SanitizeLogText = SanitizeLogText2;
     exports2.DeleteDirectory = DeleteDirectory;
     exports2.ReadFileContents = ReadFileContents;
     exports2.GetTempDir = GetTempDir;
@@ -23615,7 +23615,7 @@ var require_utilities = __commonJS({
     exports2.tryParseJson = tryParseJson;
     var crypto2 = __importStar(require("crypto"));
     var os5 = __importStar(require("os"));
-    var fs5 = __importStar(require("fs"));
+    var fs6 = __importStar(require("fs"));
     var path3 = __importStar(require("path"));
     var https = __importStar(require("https"));
     var readline = __importStar(require("readline"));
@@ -23627,7 +23627,7 @@ var require_utilities = __commonJS({
       const globPath = path3.join(...globs).split(path3.sep).join("/");
       const paths = await (0, glob_1.glob)(globPath);
       for (const path4 of paths) {
-        await fs5.promises.access(path4, fs5.constants.R_OK);
+        await fs6.promises.access(path4, fs6.constants.R_OK);
         return path4;
       }
       throw new Error(`No accessible file found for glob pattern: ${path3.normalize(globPath)}`);
@@ -23727,7 +23727,7 @@ var require_utilities = __commonJS({
         }
       }
       if (command.includes(path3.sep)) {
-        fs5.accessSync(command, fs5.constants.R_OK | fs5.constants.X_OK);
+        fs6.accessSync(command, fs6.constants.R_OK | fs6.constants.X_OK);
       }
       try {
         exitCode = await new Promise((resolve2, reject) => {
@@ -23830,15 +23830,15 @@ ${output}` : "";
     async function extractZipNative(zipPath, destDir, pathTrust, execOptions) {
       assertResolvedPathUnderRoot(zipPath, pathTrust.zipUnder, "extractZipNative zipPath");
       assertResolvedPathUnderRoot(destDir, pathTrust.destUnder, "extractZipNative destDir");
-      await fs5.promises.mkdir(destDir, { recursive: true });
+      await fs6.promises.mkdir(destDir, { recursive: true });
       const silent = execOptions?.silent ?? true;
       const show = execOptions?.showCommand ?? false;
       if (process.platform === "win32") {
         const scriptBody = 'param([Parameter(Mandatory=$true)][string]$ZipPath,[Parameter(Mandatory=$true)][string]$DestPath)\n$ErrorActionPreference = "Stop"\nExpand-Archive -LiteralPath $ZipPath -DestinationPath $DestPath -Force\n';
-        const tmpDir = await fs5.promises.mkdtemp(path3.join(GetTempDir(), "unity-cli-expand-zip-"));
+        const tmpDir = await fs6.promises.mkdtemp(path3.join(GetTempDir(), "unity-cli-expand-zip-"));
         const scriptPath = path3.join(tmpDir, "Expand-Archive.ps1");
         try {
-          await fs5.promises.writeFile(scriptPath, scriptBody, "utf8");
+          await fs6.promises.writeFile(scriptPath, scriptBody, "utf8");
           await Exec("powershell.exe", [
             "-NoProfile",
             "-NonInteractive",
@@ -23851,7 +23851,7 @@ ${output}` : "";
             showCommand: show
           });
         } finally {
-          await fs5.promises.rm(tmpDir, { recursive: true, force: true }).catch(() => void 0);
+          await fs6.promises.rm(tmpDir, { recursive: true, force: true }).catch(() => void 0);
         }
       } else {
         await Exec("unzip", [
@@ -23958,7 +23958,7 @@ ${output}` : "";
     var MAX_TEXT_RESPONSE_BYTES = 10 * 1024 * 1024;
     async function Sha256FileHex(filePath) {
       const hash = crypto2.createHash("sha256");
-      const stream = fs5.createReadStream(filePath);
+      const stream = fs6.createReadStream(filePath);
       return new Promise((resolve2, reject) => {
         stream.on("data", (chunk) => {
           hash.update(chunk);
@@ -23969,7 +23969,7 @@ ${output}` : "";
     }
     async function DownloadFile(url, downloadPath, options = {}) {
       logger.ci(`Downloading from ${url} to ${downloadPath}...`);
-      await fs5.promises.mkdir(path3.dirname(downloadPath), { recursive: true });
+      await fs6.promises.mkdir(path3.dirname(downloadPath), { recursive: true });
       await RetryTransient(`Download of ${url}`, () => downloadOnce(url, downloadPath, options));
       await verifyDownload(url, downloadPath, options);
     }
@@ -23996,10 +23996,10 @@ ${output}` : "";
               reject(new Error(`GET ${url} failed: HTTP ${response.statusCode}`));
               return;
             }
-            const file = fs5.createWriteStream(downloadPath, { mode: options.executable ? 493 : 420 });
+            const file = fs6.createWriteStream(downloadPath, { mode: options.executable ? 493 : 420 });
             const fail = (err) => {
               file.destroy();
-              void fs5.promises.unlink(downloadPath).catch(() => void 0);
+              void fs6.promises.unlink(downloadPath).catch(() => void 0);
               reject(err);
             };
             response.once("error", fail);
@@ -24011,20 +24011,20 @@ ${output}` : "";
           });
           request.on("timeout", () => request.destroy(new Error(`GET ${url} timed out`)));
           request.on("error", (error2) => {
-            void fs5.promises.unlink(downloadPath).catch(() => void 0);
+            void fs6.promises.unlink(downloadPath).catch(() => void 0);
             reject(error2);
           });
         };
         get();
       });
       await new Promise((r) => setTimeout(r, 100));
-      await fs5.promises.access(downloadPath, fs5.constants.R_OK);
+      await fs6.promises.access(downloadPath, fs6.constants.R_OK);
     }
     async function verifyDownload(url, downloadPath, options) {
       if (options.sha256) {
         const actual = await Sha256FileHex(downloadPath);
         if (actual.toLowerCase() !== options.sha256.toLowerCase()) {
-          await fs5.promises.rm(downloadPath, { force: true });
+          await fs6.promises.rm(downloadPath, { force: true });
           throw new Error(`SHA-256 mismatch for ${url}: expected ${options.sha256}, got ${actual}`);
         }
       }
@@ -24033,7 +24033,7 @@ ${output}` : "";
         const algorithm = options.integrity.slice(0, separator).toLowerCase();
         const encoded = options.integrity.slice(separator + 1);
         if (separator <= 0 || !["md5", "sha1", "sha256", "sha384", "sha512"].includes(algorithm)) {
-          await fs5.promises.rm(downloadPath, { force: true });
+          await fs6.promises.rm(downloadPath, { force: true });
           throw new Error(`Unsupported integrity value for ${url}: ${options.integrity}`);
         }
         const decoded = Buffer.from(encoded, "base64");
@@ -24041,21 +24041,21 @@ ${output}` : "";
         const expected = /^[0-9a-f]+$/i.test(asText) ? asText.toLowerCase() : decoded.toString("hex");
         const actual = await HashFileHex(downloadPath, algorithm);
         if (actual !== expected) {
-          await fs5.promises.rm(downloadPath, { force: true });
+          await fs6.promises.rm(downloadPath, { force: true });
           throw new Error(`${algorithm.toUpperCase()} mismatch for ${url}: expected ${expected}, got ${actual}`);
         }
       }
     }
     async function HashFileHex(filePath, algorithm) {
       const hash = crypto2.createHash(algorithm);
-      const stream = fs5.createReadStream(filePath);
+      const stream = fs6.createReadStream(filePath);
       return new Promise((resolve2, reject) => {
         stream.on("data", (chunk) => hash.update(chunk));
         stream.on("end", () => resolve2(hash.digest("hex")));
         stream.on("error", reject);
       });
     }
-    function SanitizeLogText(text, secrets = []) {
+    function SanitizeLogText2(text, secrets = []) {
       return redactSensitiveLiterals(text, secrets).split(/([\s"'<>=,;()[\]]+)/).map((part) => {
         const at = part.indexOf("@");
         const isEmail = at > 0 && part.lastIndexOf(".") > at + 1;
@@ -24064,10 +24064,10 @@ ${output}` : "";
       }).join("");
     }
     async function DeleteDirectory(targetPath) {
-      if (targetPath && targetPath.length > 0 && fs5.existsSync(targetPath)) {
+      if (targetPath && targetPath.length > 0 && fs6.existsSync(targetPath)) {
         logger.debug(`Attempting to delete directory: ${targetPath}...`);
         try {
-          await fs5.promises.rm(targetPath, { recursive: true, force: true, maxRetries: 2, retryDelay: 100 });
+          await fs6.promises.rm(targetPath, { recursive: true, force: true, maxRetries: 2, retryDelay: 100 });
         } catch (error2) {
           logger.warn(`Failed to delete directory: ${targetPath}
 ${error2}`);
@@ -24075,7 +24075,7 @@ ${error2}`);
       }
     }
     async function ReadFileContents(filePath) {
-      const fileHandle = await fs5.promises.open(filePath, "r");
+      const fileHandle = await fs6.promises.open(filePath, "r");
       try {
         const projectSettingsContent = await fileHandle.readFile("utf8");
         return projectSettingsContent;
@@ -24105,11 +24105,11 @@ ${error2}`);
     async function ReadPidFile(pidFilePath) {
       let procInfo;
       try {
-        if (!fs5.existsSync(pidFilePath)) {
+        if (!fs6.existsSync(pidFilePath)) {
           logger.debug(`PID file does not exist: ${pidFilePath}`);
           return procInfo;
         }
-        const fileHandle = await fs5.promises.open(pidFilePath, "r");
+        const fileHandle = await fs6.promises.open(pidFilePath, "r");
         try {
           const pid = parseInt(await fileHandle.readFile("utf8"));
           if (isNaN(pid)) {
@@ -24122,7 +24122,7 @@ ${error2}`);
 ${error2}`);
         } finally {
           await fileHandle.close();
-          await fs5.promises.unlink(pidFilePath);
+          await fs6.promises.unlink(pidFilePath);
         }
       } catch (error2) {
       }
@@ -24135,7 +24135,7 @@ ${error2}`);
       const pollInterval = 100;
       const deadline = Date.now() + timeout;
       while (Date.now() < deadline) {
-        if (await TestFileAccess(filePath, fs5.constants.O_RDWR)) {
+        if (await TestFileAccess(filePath, fs6.constants.O_RDWR)) {
           return;
         }
         await Delay(pollInterval);
@@ -24144,13 +24144,13 @@ ${error2}`);
     }
     async function TestFileAccess(filePath, flags) {
       try {
-        await fs5.promises.access(filePath, fs5.constants.F_OK);
+        await fs6.promises.access(filePath, fs6.constants.F_OK);
       } catch (error2) {
         return false;
       }
       let fh;
       try {
-        fh = await fs5.promises.open(filePath, flags);
+        fh = await fs6.promises.open(filePath, flags);
         return true;
       } catch (error2) {
         const code = error2 && error2.code ? error2.code : null;
@@ -24522,7 +24522,7 @@ var require_process_tracker = __commonJS({
     exports2.FindOwnedProcesses = FindOwnedProcesses;
     exports2.IsExecutableNamed = IsExecutableNamed;
     exports2.IsPathUnder = IsPathUnder;
-    var fs5 = __importStar(require("fs"));
+    var fs6 = __importStar(require("fs"));
     var path3 = __importStar(require("path"));
     var logging_1 = require_logging();
     var utilities_1 = require_utilities();
@@ -24535,7 +24535,7 @@ var require_process_tracker = __commonJS({
     }
     function ReadOwnedRoots() {
       try {
-        const roots = JSON.parse(fs5.readFileSync(stateFilePath(), "utf-8"));
+        const roots = JSON.parse(fs6.readFileSync(stateFilePath(), "utf-8"));
         return Array.isArray(roots) ? roots.filter((root) => Number.isInteger(root?.pid) && Number.isFinite(root?.startedAt)) : [];
       } catch {
         return [];
@@ -24548,7 +24548,7 @@ var require_process_tracker = __commonJS({
       try {
         const roots = ReadOwnedRoots().filter((root) => root.pid !== child.pid);
         roots.push({ pid: child.pid, startedAt });
-        fs5.writeFileSync(stateFilePath(), JSON.stringify(roots), { encoding: "utf-8", mode: 384 });
+        fs6.writeFileSync(stateFilePath(), JSON.stringify(roots), { encoding: "utf-8", mode: 384 });
       } catch (error2) {
         logger.debug(`Failed to record process ${child.pid}: ${error2}`);
       }
@@ -26914,7 +26914,7 @@ var require_unity_cli = __commonJS({
     exports2.UnityCliEnvironment = UnityCliEnvironment;
     exports2.UnityCliExitPhrase = UnityCliExitPhrase;
     exports2.FindAbsolutePath = FindAbsolutePath2;
-    var fs5 = __importStar(require("fs"));
+    var fs6 = __importStar(require("fs"));
     var os5 = __importStar(require("os"));
     var path3 = __importStar(require("path"));
     var child_process_1 = require("child_process");
@@ -27038,7 +27038,7 @@ ${error2}`);
         }
         const cached = getToolCachePath(manifest.version);
         const cachedExecutable = path3.join(cached, EXE_NAME);
-        if (isExecutableFile(cachedExecutable) && fs5.existsSync(`${cached}.complete`)) {
+        if (isExecutableFile(cachedExecutable) && fs6.existsSync(`${cached}.complete`)) {
           const cachedVersion = await getCliVersion(cachedExecutable);
           if (cachedVersion === manifest.version) {
             logging_1.Logger.instance.info(`Using cached Unity CLI ${cachedVersion}`);
@@ -27053,16 +27053,16 @@ ${error2}`);
           if (actualHash.toLowerCase() !== binary.sha256.toLowerCase()) {
             throw new Error(`SHA-256 mismatch for ${binary.filename}: expected ${binary.sha256}, got ${actualHash}`);
           }
-          await fs5.promises.rm(cached, { recursive: true, force: true });
-          await fs5.promises.rm(`${cached}.complete`, { force: true });
-          await fs5.promises.mkdir(cached, { recursive: true });
-          await fs5.promises.copyFile(downloadPath, cachedExecutable);
+          await fs6.promises.rm(cached, { recursive: true, force: true });
+          await fs6.promises.rm(`${cached}.complete`, { force: true });
+          await fs6.promises.mkdir(cached, { recursive: true });
+          await fs6.promises.copyFile(downloadPath, cachedExecutable);
           if (process.platform !== "win32") {
-            await fs5.promises.chmod(cachedExecutable, 493);
+            await fs6.promises.chmod(cachedExecutable, 493);
           }
-          await fs5.promises.writeFile(`${cached}.complete`, "");
+          await fs6.promises.writeFile(`${cached}.complete`, "");
         } finally {
-          await fs5.promises.rm(path3.dirname(downloadPath), { recursive: true, force: true });
+          await fs6.promises.rm(path3.dirname(downloadPath), { recursive: true, force: true });
         }
         const installedVersion = await getCliVersion(cachedExecutable);
         if (requested !== "latest" && installedVersion !== requested) {
@@ -27242,7 +27242,7 @@ ${errors}`, exitCode);
        * @param installPath The directory to install editors to.
        */
       async SetInstallPath(installPath) {
-        await fs5.promises.mkdir(installPath, { recursive: true });
+        await fs6.promises.mkdir(installPath, { recursive: true });
         await this.Exec(["install-path", "--set", installPath]);
       }
       /**
@@ -27340,10 +27340,10 @@ ${errors}`, exitCode);
       }
     }
     function resolveLicensingClient(candidate, executableName) {
-      if (!fs5.existsSync(candidate)) {
+      if (!fs6.existsSync(candidate)) {
         return void 0;
       }
-      if (fs5.statSync(candidate).isFile()) {
+      if (fs6.statSync(candidate).isFile()) {
         return path3.basename(candidate) === executableName ? candidate : void 0;
       }
       const queue = [candidate];
@@ -27354,7 +27354,7 @@ ${errors}`, exitCode);
           if (isExecutableFile(direct)) {
             return direct;
           }
-          for (const entry of fs5.readdirSync(dir, { withFileTypes: true })) {
+          for (const entry of fs6.readdirSync(dir, { withFileTypes: true })) {
             if (entry.isDirectory()) {
               next.push(path3.join(dir, entry.name));
             }
@@ -27416,10 +27416,10 @@ ${errors}`, exitCode);
     }
     function findCachedExecutables() {
       const toolDir = path3.join(getToolCacheRoot(), TOOL_NAME);
-      if (!fs5.existsSync(toolDir)) {
+      if (!fs6.existsSync(toolDir)) {
         return [];
       }
-      return fs5.readdirSync(toolDir).filter((version) => (0, semver_1.valid)(version) !== null && fs5.existsSync(path3.join(toolDir, version, `${os5.arch()}.complete`))).sort((a, b) => (0, semver_1.compare)(b, a)).map((version) => path3.join(toolDir, version, os5.arch(), EXE_NAME));
+      return fs6.readdirSync(toolDir).filter((version) => (0, semver_1.valid)(version) !== null && fs6.existsSync(path3.join(toolDir, version, `${os5.arch()}.complete`))).sort((a, b) => (0, semver_1.compare)(b, a)).map((version) => path3.join(toolDir, version, os5.arch(), EXE_NAME));
     }
     async function findNewestCachedCli() {
       for (const candidate of findCachedExecutables()) {
@@ -27445,10 +27445,10 @@ ${errors}`, exitCode);
     }
     function isExecutableFile(filePath) {
       try {
-        if (!fs5.statSync(filePath).isFile()) {
+        if (!fs6.statSync(filePath).isFile()) {
           return false;
         }
-        fs5.accessSync(filePath, fs5.constants.X_OK);
+        fs6.accessSync(filePath, fs6.constants.X_OK);
         return true;
       } catch {
         return false;
@@ -27531,7 +27531,7 @@ var require_license_client = __commonJS({
     exports2.PrintLicenseContext = PrintLicenseContext;
     exports2.GetLicenseFilePath = GetLicenseFilePath;
     var os5 = __importStar(require("os"));
-    var fs5 = __importStar(require("fs"));
+    var fs6 = __importStar(require("fs"));
     var path3 = __importStar(require("path"));
     var child_process_1 = require("child_process");
     var logging_1 = require_logging();
@@ -27598,7 +27598,7 @@ var require_license_client = __commonJS({
         }
         await _LicensingClient.ensureMacLicenseDirectory();
         this.licenseClientPath = licenseClientPath;
-        await fs5.promises.access(this.licenseClientPath, fs5.constants.X_OK);
+        await fs6.promises.access(this.licenseClientPath, fs6.constants.X_OK);
         this.logger.debug(`Using Unity Licensing Client at ${this.licenseClientPath}`);
         return this.licenseClientPath;
       }
@@ -27612,8 +27612,8 @@ var require_license_client = __commonJS({
         const hubVersion = "3.12.0";
         const arch2 = process.arch === "arm64" ? "arm64" : "x64";
         const cacheDirectory = await _LicensingClient.privateDirectory(`hub-client-${hubVersion}-${arch2}`);
-        const findClient = async () => (await fs5.promises.readdir(cacheDirectory, { recursive: true })).map((entry) => path3.join(cacheDirectory, entry.toString())).find((entry) => path3.basename(entry) === "Unity.Licensing.Client" && fs5.statSync(entry).isFile());
-        if (fs5.existsSync(cacheDirectory)) {
+        const findClient = async () => (await fs6.promises.readdir(cacheDirectory, { recursive: true })).map((entry) => path3.join(cacheDirectory, entry.toString())).find((entry) => path3.basename(entry) === "Unity.Licensing.Client" && fs6.statSync(entry).isFile());
+        if (fs6.existsSync(cacheDirectory)) {
           const cached = await findClient();
           if (cached) {
             return cached;
@@ -27626,19 +27626,19 @@ var require_license_client = __commonJS({
           "arm64": "0026d98a375d926090b144ca3d54e982612aa24a59404e004e333dc34c4b832a"
         };
         await (0, utilities_1.DownloadFile)(`https://public-cdn.cloud.unity3d.com/hub/${hubVersion}/UnityHubSetup-${arch2}.dmg`, dmgPath, { sha256: dmgSha256[arch2] });
-        await fs5.promises.mkdir(mountPoint, { recursive: true });
+        await fs6.promises.mkdir(mountPoint, { recursive: true });
         try {
           await (0, utilities_1.Exec)("hdiutil", ["attach", dmgPath, "-nobrowse", "-readonly", "-mountpoint", mountPoint], { silent: true, showCommand: true });
           try {
             const client = await (0, utilities_1.ResolveGlobToPath)([mountPoint, "**", "Unity.Licensing.Client"]);
             const sourceDirectory = _LicensingClient.clientRootDirectory(client);
-            await fs5.promises.rm(cacheDirectory, { recursive: true, force: true });
-            await fs5.promises.cp(sourceDirectory, cacheDirectory, { recursive: true, verbatimSymlinks: true });
+            await fs6.promises.rm(cacheDirectory, { recursive: true, force: true });
+            await fs6.promises.cp(sourceDirectory, cacheDirectory, { recursive: true, verbatimSymlinks: true });
           } finally {
             await (0, utilities_1.Exec)("hdiutil", ["detach", mountPoint, "-quiet"], { silent: true, showCommand: true });
           }
         } finally {
-          await fs5.promises.rm(dmgPath, { force: true });
+          await fs6.promises.rm(dmgPath, { force: true });
         }
         const extracted = await findClient();
         if (!extracted) {
@@ -27658,7 +27658,7 @@ var require_license_client = __commonJS({
         }
         const directory = "/Library/Application Support/Unity";
         try {
-          await fs5.promises.access(directory, fs5.constants.W_OK);
+          await fs6.promises.access(directory, fs6.constants.W_OK);
           return;
         } catch {
         }
@@ -27682,9 +27682,9 @@ var require_license_client = __commonJS({
        */
       static async privateDirectory(name) {
         const root = path3.join(os5.homedir(), ".unity-cli", "licensing");
-        await fs5.promises.mkdir(root, { recursive: true, mode: 448 });
+        await fs6.promises.mkdir(root, { recursive: true, mode: 448 });
         if (process.platform !== "win32") {
-          await fs5.promises.chmod(root, 448);
+          await fs6.promises.chmod(root, 448);
         }
         return path3.join(root, name);
       }
@@ -27703,7 +27703,7 @@ var require_license_client = __commonJS({
        */
       static async listBinaries(directory) {
         const results = [];
-        for (const entry of await fs5.promises.readdir(directory, { withFileTypes: true, recursive: true })) {
+        for (const entry of await fs6.promises.readdir(directory, { withFileTypes: true, recursive: true })) {
           if (!entry.isFile()) {
             continue;
           }
@@ -27775,13 +27775,13 @@ var require_license_client = __commonJS({
           default:
             throw new Error(`Unsupported platform: ${process.platform}`);
         }
-        if (!fs5.existsSync(servicesConfigDirectory)) {
-          fs5.mkdirSync(servicesConfigDirectory, { recursive: true });
+        if (!fs6.existsSync(servicesConfigDirectory)) {
+          fs6.mkdirSync(servicesConfigDirectory, { recursive: true });
         }
         if (process.platform !== "win32") {
-          fs5.chmodSync(servicesConfigDirectory, 493);
+          fs6.chmodSync(servicesConfigDirectory, 493);
         }
-        fs5.accessSync(servicesConfigDirectory, fs5.constants.R_OK | fs5.constants.W_OK);
+        fs6.accessSync(servicesConfigDirectory, fs6.constants.R_OK | fs6.constants.W_OK);
         return path3.join(servicesConfigDirectory, "services-config.json");
       }
       resolveServicesConfigContent(input) {
@@ -27816,16 +27816,16 @@ var require_license_client = __commonJS({
        */
       async setupServicesConfig(configSource) {
         const servicesConfigPath = this.servicesConfigPath();
-        if (fs5.existsSync(configSource)) {
-          fs5.copyFileSync(configSource, servicesConfigPath);
+        if (fs6.existsSync(configSource)) {
+          fs6.copyFileSync(configSource, servicesConfigPath);
         } else {
           const configContent = this.resolveServicesConfigContent(configSource);
-          fs5.writeFileSync(servicesConfigPath, configContent, { encoding: "utf-8" });
+          fs6.writeFileSync(servicesConfigPath, configContent, { encoding: "utf-8" });
         }
         if (process.platform !== "win32") {
-          fs5.chmodSync(servicesConfigPath, 420);
+          fs6.chmodSync(servicesConfigPath, 420);
         }
-        fs5.accessSync(servicesConfigPath, fs5.constants.R_OK);
+        fs6.accessSync(servicesConfigPath, fs6.constants.R_OK);
         return servicesConfigPath;
       }
       /**
@@ -27917,7 +27917,7 @@ var require_license_client = __commonJS({
         }
       }
       async patchBinary(src, dest, searchValue, replaceValue) {
-        const data = await fs5.promises.readFile(src);
+        const data = await fs6.promises.readFile(src);
         let modified = false;
         for (let i = 0; i <= data.length - searchValue.length; i++) {
           if (data.subarray(i, i + searchValue.length).equals(searchValue)) {
@@ -27929,7 +27929,7 @@ var require_license_client = __commonJS({
         if (!modified) {
           throw new Error("Could not find the search value");
         }
-        await fs5.promises.writeFile(dest, data);
+        await fs6.promises.writeFile(dest, data);
       }
       async patchLicenseVersion() {
         if (!this.licenseVersion) {
@@ -27952,13 +27952,13 @@ var require_license_client = __commonJS({
         const patchedClientPath = path3.join(patchedDirectory, path3.relative(clientRoot, this.licenseClientPath));
         const sourceMarker = path3.join(patchedDirectory, ".source-sha256");
         const sourceHash = await (0, utilities_1.Sha256FileHex)(this.licenseClientPath);
-        const isCurrent = (await fs5.promises.readFile(sourceMarker, "utf-8").catch(() => "")).trim() === sourceHash;
+        const isCurrent = (await fs6.promises.readFile(sourceMarker, "utf-8").catch(() => "")).trim() === sourceHash;
         if (isCurrent) {
           this.logger.debug("Unity Licensing Client was already patched from the same client, reusing");
         } else {
-          await fs5.promises.rm(patchedDirectory, { recursive: true, force: true });
-          await fs5.promises.mkdir(patchedDirectory, { recursive: true, mode: 448 });
-          await fs5.promises.cp(clientRoot, patchedDirectory, { recursive: true, verbatimSymlinks: true });
+          await fs6.promises.rm(patchedDirectory, { recursive: true, force: true });
+          await fs6.promises.mkdir(patchedDirectory, { recursive: true, mode: 448 });
+          await fs6.promises.cp(clientRoot, patchedDirectory, { recursive: true, verbatimSymlinks: true });
           const patchedFiles = [];
           const constantName = Buffer.concat([Buffer.from("k_UnityLicenseVersionCompatibility"), Buffer.from([6])]);
           const patterns = [
@@ -27983,15 +27983,15 @@ var require_license_client = __commonJS({
           }
           if (patchedFiles.length === 0) {
             const searched = (await _LicensingClient.listBinaries(patchedDirectory)).map((file) => path3.relative(patchedDirectory, file));
-            await fs5.promises.rm(patchedDirectory, { recursive: true, force: true });
+            await fs6.promises.rm(patchedDirectory, { recursive: true, force: true });
             throw new Error(`Could not find the 6.x license version in any Unity Licensing Client binary under ${clientRoot}. Searched:
 ${searched.map((file) => `  > ${file}`).join("\n")}`);
           }
           this.logger.debug(`Patched the license version in:
 ${patchedFiles.map((file) => `  > ${file}`).join("\n")}`);
-          await fs5.promises.chmod(patchedClientPath, 493);
+          await fs6.promises.chmod(patchedClientPath, 493);
           if (process.platform === "darwin") {
-            const isBundle = fs5.existsSync(path3.join(patchedDirectory, "Contents", "MacOS"));
+            const isBundle = fs6.existsSync(path3.join(patchedDirectory, "Contents", "MacOS"));
             const targets = isBundle ? [patchedDirectory] : patchedFiles;
             for (const target of targets) {
               await new Promise((resolve2, reject) => {
@@ -28001,20 +28001,20 @@ ${patchedFiles.map((file) => `  > ${file}`).join("\n")}`);
               });
             }
           }
-          await fs5.promises.writeFile(sourceMarker, sourceHash, { encoding: "utf-8", mode: 384 });
+          await fs6.promises.writeFile(sourceMarker, sourceHash, { encoding: "utf-8", mode: 384 });
         }
         this.licenseClientPath = patchedClientPath;
         this.isLicenseClientPatched = true;
         const unityCommonDir = this.getUnityCommonDir();
         const legacyLicenseFile = path3.join(unityCommonDir, `Unity_v${this.licenseVersion}.ulf`);
         this.legacyLicense ??= { linkPath: legacyLicenseFile, commonDirectory: unityCommonDir, patchedDirectory };
-        await fs5.promises.mkdir(unityCommonDir, { recursive: true });
+        await fs6.promises.mkdir(unityCommonDir, { recursive: true });
         try {
-          await fs5.promises.symlink(path3.join(patchedDirectory, "Unity_lic.ulf"), legacyLicenseFile);
+          await fs6.promises.symlink(path3.join(patchedDirectory, "Unity_lic.ulf"), legacyLicenseFile);
         } catch (error2) {
           if (error2 && error2.code === "EEXIST") {
-            await fs5.promises.unlink(legacyLicenseFile);
-            await fs5.promises.symlink(path3.join(patchedDirectory, "Unity_lic.ulf"), legacyLicenseFile);
+            await fs6.promises.unlink(legacyLicenseFile);
+            await fs6.promises.symlink(path3.join(patchedDirectory, "Unity_lic.ulf"), legacyLicenseFile);
           } else {
             throw error2;
           }
@@ -28036,10 +28036,10 @@ ${patchedFiles.map((file) => `  > ${file}`).join("\n")}`);
         const redact = (text) => (0, utilities_1.redactSensitiveLiterals)(text, secrets);
         this.logger.startGroup(`\x1B[34m${this.licenseClientPath} ${redact(args.join(" "))}\x1B[0m`);
         const logOffset = await this.getClientLogSize();
-        await fs5.promises.access(this.licenseClientPath, fs5.constants.R_OK | fs5.constants.X_OK);
+        await fs6.promises.access(this.licenseClientPath, fs6.constants.R_OK | fs6.constants.X_OK);
         try {
           exitCode = await new Promise((resolve2, reject) => {
-            fs5.accessSync(this.licenseClientPath, fs5.constants.R_OK | fs5.constants.X_OK);
+            fs6.accessSync(this.licenseClientPath, fs6.constants.R_OK | fs6.constants.X_OK);
             const startedAt = Date.now();
             const child = (0, child_process_1.spawn)(this.licenseClientPath, args, {
               stdio: ["ignore", "pipe", "pipe"],
@@ -28136,7 +28136,7 @@ ${diagnostic}`;
        */
       async printClientLogProblems(offset, secrets, maxLines = 40) {
         try {
-          const content = await fs5.promises.readFile(_LicensingClient.ClientLogPath());
+          const content = await fs6.promises.readFile(_LicensingClient.ClientLogPath());
           const lines = content.subarray(offset).toString("utf-8").split(/\r?\n/).filter((line) => line.trim().length > 0).slice(-maxLines).map((line) => _LicensingClient.sanitizeLogLine(line, secrets));
           if (lines.length > 0) {
             this.logger.info(`Last lines the Unity Licensing Client logged (redacted):
@@ -28179,7 +28179,7 @@ ${lines.join("\n")}`);
       }
       async getClientLogSize() {
         try {
-          const stats = await fs5.promises.stat(_LicensingClient.ClientLogPath());
+          const stats = await fs6.promises.stat(_LicensingClient.ClientLogPath());
           return stats.size;
         } catch (error2) {
           if (error2.code === "ENOENT") {
@@ -28198,10 +28198,10 @@ ${lines.join("\n")}`);
         while (Date.now() < deadline) {
           let newChunk = "";
           try {
-            const stats = await fs5.promises.stat(logPath);
+            const stats = await fs6.promises.stat(logPath);
             if (stats.size > offset) {
               const length = stats.size - offset;
-              const handle = await fs5.promises.open(logPath, "r");
+              const handle = await fs6.promises.open(logPath, "r");
               try {
                 const buffer = Buffer.alloc(length);
                 await handle.read(buffer, 0, length, offset);
@@ -28392,14 +28392,14 @@ ${lines.join("\n")}`);
         }
         const { linkPath, commonDirectory, patchedDirectory } = this.legacyLicense;
         const candidates = [path3.join(patchedDirectory, "Unity_lic.ulf"), path3.join(commonDirectory, "Unity_lic.ulf")];
-        const licensePath = candidates.find((candidate) => fs5.existsSync(candidate));
+        const licensePath = candidates.find((candidate) => fs6.existsSync(candidate));
         if (!licensePath) {
           this.logger.warn(`No Unity_lic.ulf was written to ${candidates.join(" or ")}`);
           return;
         }
-        await fs5.promises.rm(linkPath, { force: true });
-        await fs5.promises.symlink(licensePath, linkPath);
-        const licenseVersion = (await fs5.promises.readFile(licensePath, "utf-8")).match(/<LicenseVersion Value="([^"]+)"/)?.[1];
+        await fs6.promises.rm(linkPath, { force: true });
+        await fs6.promises.symlink(licensePath, linkPath);
+        const licenseVersion = (await fs6.promises.readFile(licensePath, "utf-8")).match(/<LicenseVersion Value="([^"]+)"/)?.[1];
         this.logger.info(`Linked ${linkPath} to ${licensePath} (license version ${licenseVersion ?? "unknown"})`);
       }
       async returnLicense(licenseType, token) {
@@ -28514,7 +28514,7 @@ Before the fallback: ${cliError}`, { cause: error2 });
     }
     async function logLicenseBinding() {
       try {
-        const content = await fs5.promises.readFile(GetLicenseFilePath(), "utf-8");
+        const content = await fs6.promises.readFile(GetLicenseFilePath(), "utf-8");
         const bindings = await new LicensingClient().GetMachineBindings();
         if (bindings.length > 0) {
           logging_1.Logger.instance.info(`The license file is bound to this machine's identity: ${bindings.some((binding) => content.includes(binding)) ? "yes" : "no"}`);
@@ -28609,8 +28609,8 @@ ${error2}`);
       const logger = logging_1.Logger.instance;
       const trimmed = licenseFile.trim();
       let content;
-      if (!trimmed.startsWith("<") && fs5.existsSync(trimmed)) {
-        content = await fs5.promises.readFile(trimmed, "utf-8");
+      if (!trimmed.startsWith("<") && fs6.existsSync(trimmed)) {
+        content = await fs6.promises.readFile(trimmed, "utf-8");
       } else if (trimmed.startsWith("<")) {
         content = trimmed;
       } else if (/\.ulf$/i.test(trimmed) || /^([A-Za-z]:[\\/]|[\\/~.])/.test(trimmed)) {
@@ -28627,10 +28627,10 @@ ${error2}`);
         return false;
       }
       logger.info("Activating from the cached license file...");
-      const tempDirectory = await fs5.promises.mkdtemp(path3.join(os5.tmpdir(), "unity-license-"));
+      const tempDirectory = await fs6.promises.mkdtemp(path3.join(os5.tmpdir(), "unity-license-"));
       const tempFile = path3.join(tempDirectory, "Unity_lic.ulf");
       try {
-        await fs5.promises.writeFile(tempFile, content, { encoding: "utf-8", mode: 384 });
+        await fs6.promises.writeFile(tempFile, content, { encoding: "utf-8", mode: 384 });
         try {
           const cli = await unity_cli_1.UnityCli.Get();
           const { exitCode, envelope } = await cli.RunJson(["license", "activate", "--file", tempFile], { timeoutMs: UNITY_CLI_LICENSE_TIMEOUT_MS });
@@ -28644,8 +28644,8 @@ ${error2}`);
 ${error2}`);
         }
         const licensePath = GetLicenseFilePath();
-        await fs5.promises.mkdir(path3.dirname(licensePath), { recursive: true });
-        await fs5.promises.copyFile(tempFile, licensePath);
+        await fs6.promises.mkdir(path3.dirname(licensePath), { recursive: true });
+        await fs6.promises.copyFile(tempFile, licensePath);
         const active = await new LicensingClient().GetActiveEntitlements();
         if (active.length > 0) {
           logger.info(`Successfully activated from the cached license file (${active.join(", ")})`);
@@ -28653,7 +28653,7 @@ ${error2}`);
         }
         return false;
       } finally {
-        await fs5.promises.rm(tempDirectory, { recursive: true, force: true });
+        await fs6.promises.rm(tempDirectory, { recursive: true, force: true });
       }
     }
     async function activateWithUnityCli(options) {
@@ -31151,7 +31151,7 @@ var require_failure_markers = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.GRADLE_DOWNLOAD_FAILURE = exports2.TRANSIENT_FAILURE_MARKER = exports2.LICENSE_EXHAUSTED_MARKER = void 0;
     exports2.ClassifyFailure = ClassifyFailure2;
-    exports2.FindLicenseExhaustedLine = FindLicenseExhaustedLine;
+    exports2.FindLicenseExhaustedLine = FindLicenseExhaustedLine2;
     exports2.FindGradleDownloadLine = FindGradleDownloadLine;
     exports2.ReportFailure = ReportFailure;
     var logging_1 = require_logging();
@@ -31176,7 +31176,7 @@ var require_failure_markers = __commonJS({
       }
       return void 0;
     }
-    function FindLicenseExhaustedLine(lines) {
+    function FindLicenseExhaustedLine2(lines) {
       return lines.map((line) => line.trim()).find((line) => ClassifyFailure2(line) === exports2.LICENSE_EXHAUSTED_MARKER);
     }
     function FindGradleDownloadLine(lines) {
@@ -31256,7 +31256,7 @@ var require_unity_logging = __commonJS({
     exports2.stringDisplayWidth = stringDisplayWidth;
     exports2.formatActionTimelineTable = formatActionTimelineTable;
     exports2.TailLogFile = TailLogFile;
-    var fs5 = __importStar(require("fs"));
+    var fs6 = __importStar(require("fs"));
     var path3 = __importStar(require("path"));
     var logging_1 = require_logging();
     var utilities_1 = require_utilities();
@@ -32235,7 +32235,7 @@ ${errorSection}
     }
     async function writeUtpTelemetryLog(filePath, entries, logger) {
       try {
-        await fs5.promises.writeFile(filePath, `${JSON.stringify(entries, null, 2)}
+        await fs6.promises.writeFile(filePath, `${JSON.stringify(entries, null, 2)}
 `, "utf8");
       } catch (error2) {
         logger.warn(`Failed to write UTP telemetry log (${filePath}): ${error2}`);
@@ -32453,10 +32453,10 @@ ${stacktrace}`;
       }
       async function readNewLogContent() {
         try {
-          if (!fs5.existsSync(logPath)) {
+          if (!fs6.existsSync(logPath)) {
             return;
           }
-          const stats = await fs5.promises.stat(logPath);
+          const stats = await fs6.promises.stat(logPath);
           if (stats.size < lastSize) {
             lastSize = 0;
           }
@@ -32465,7 +32465,7 @@ ${stacktrace}`;
             const buffer = Buffer.alloc(bytesToRead);
             let fh;
             try {
-              fh = await fs5.promises.open(logPath, fs5.constants.O_RDONLY);
+              fh = await fs6.promises.open(logPath, fs6.constants.O_RDONLY);
               await fh.read(buffer, 0, bytesToRead, lastSize);
             } finally {
               await fh?.close();
@@ -32576,7 +32576,7 @@ var require_unity_editor = __commonJS({
     })();
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.UnityEditor = void 0;
-    var fs5 = __importStar(require("fs"));
+    var fs6 = __importStar(require("fs"));
     var os5 = __importStar(require("os"));
     var path3 = __importStar(require("path"));
     var logging_1 = require_logging();
@@ -32612,10 +32612,10 @@ var require_unity_editor = __commonJS({
        */
       constructor(editorPath, version) {
         this.editorPath = path3.normalize(editorPath);
-        if (!fs5.existsSync(editorPath)) {
+        if (!fs6.existsSync(editorPath)) {
           throw new Error(`The Unity Editor path does not exist: ${editorPath}`);
         }
-        fs5.accessSync(editorPath, fs5.constants.X_OK);
+        fs6.accessSync(editorPath, fs6.constants.X_OK);
         this.editorRootPath = _UnityEditor.GetEditorRootPath(editorPath);
         if (!version) {
           const match = editorPath.match(/(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\w+)/);
@@ -32633,17 +32633,17 @@ var require_unity_editor = __commonJS({
         this.autoAddNoGraphics = this.version.isGreaterThan("2018.0.0");
         const hubMetaDataPath = path3.join(this.editorRootPath, "metadata.hub.json");
         try {
-          fs5.accessSync(hubMetaDataPath, fs5.constants.W_OK);
-          if (!fs5.existsSync(hubMetaDataPath)) {
+          fs6.accessSync(hubMetaDataPath, fs6.constants.W_OK);
+          if (!fs6.existsSync(hubMetaDataPath)) {
             const metadata = {
               productName: `Unity ${this.version.version.toString()}`,
               entitlements: [],
               releaseStream: "",
               isLTS: null
             };
-            fs5.writeFileSync(hubMetaDataPath, JSON.stringify(metadata), { encoding: "utf-8" });
+            fs6.writeFileSync(hubMetaDataPath, JSON.stringify(metadata), { encoding: "utf-8" });
           } else {
-            const metadataContent = fs5.readFileSync(hubMetaDataPath, { encoding: "utf-8" });
+            const metadataContent = fs6.readFileSync(hubMetaDataPath, { encoding: "utf-8" });
             const metadata = JSON.parse(metadataContent);
             if (!metadata.productName) {
               const newMetadata = {
@@ -32655,7 +32655,7 @@ var require_unity_editor = __commonJS({
                 }
                 newMetadata[key] = metadata[key];
               });
-              fs5.writeFileSync(hubMetaDataPath, JSON.stringify(newMetadata), { encoding: "utf-8" });
+              fs6.writeFileSync(hubMetaDataPath, JSON.stringify(newMetadata), { encoding: "utf-8" });
             }
           }
         } catch (error2) {
@@ -32946,7 +32946,7 @@ ${output}`);
           return line;
         }
         try {
-          return (0, failure_markers_1.FindGradleDownloadLine)((await fs5.promises.readFile(logPath, "utf-8")).split(/\r?\n/));
+          return (0, failure_markers_1.FindGradleDownloadLine)((await fs6.promises.readFile(logPath, "utf-8")).split(/\r?\n/));
         } catch (error2) {
           this.logger.debug(`Could not read ${logPath}: ${error2}`);
           return void 0;
@@ -32973,7 +32973,7 @@ ${shown.map((line) => `  ${line}`).join("\n")}` + (more > 0 ? `
           return;
         }
         try {
-          const lines = (await fs5.promises.readFile(logPath, "utf-8")).split(/\r?\n/).filter((line) => line.trim().length > 0);
+          const lines = (await fs6.promises.readFile(logPath, "utf-8")).split(/\r?\n/).filter((line) => line.trim().length > 0);
           const tail = lines.slice(-20);
           if (tail.length > 0) {
             this.logger.info(`No error lines found; the last ${tail.length} lines of ${logPath}:
@@ -33045,11 +33045,11 @@ ${tail.map((line) => `  ${line}`).join("\n")}`);
       GetLogsDirectory(projectPath) {
         const logsDir = projectPath !== void 0 ? path3.join(projectPath, "Builds", "Logs") : path3.join(process.env.GITHUB_WORKSPACE || process.cwd(), "Logs");
         try {
-          fs5.accessSync(logsDir, fs5.constants.R_OK);
+          fs6.accessSync(logsDir, fs6.constants.R_OK);
         } catch (error2) {
           this.logger.debug(`Creating Logs Directory:
   > "${logsDir}"`);
-          fs5.mkdirSync(logsDir, { recursive: true });
+          fs6.mkdirSync(logsDir, { recursive: true });
         }
         return logsDir;
       }
@@ -33072,12 +33072,12 @@ ${tail.map((line) => `  ${line}`).join("\n")}`);
         const fromEnv = process.env.XDG_RUNTIME_DIR?.trim();
         if (fromEnv && fromEnv.length > 0) {
           try {
-            await fs5.promises.mkdir(fromEnv, { recursive: true, mode: 448 });
+            await fs6.promises.mkdir(fromEnv, { recursive: true, mode: 448 });
           } catch (error2) {
             this.logger.debug(`Could not mkdir XDG_RUNTIME_DIR (${fromEnv}): ${error2}`);
           }
           try {
-            await fs5.promises.access(fromEnv, fs5.constants.W_OK);
+            await fs6.promises.access(fromEnv, fs6.constants.W_OK);
             return fromEnv;
           } catch {
             this.logger.debug(`XDG_RUNTIME_DIR from environment is not usable (${fromEnv}); falling back like unset.`);
@@ -33086,13 +33086,13 @@ ${tail.map((line) => `  ${line}`).join("\n")}`);
         const uid = typeof process.getuid === "function" ? process.getuid() : 1e3;
         const systemdUser = `/run/user/${uid}`;
         try {
-          await fs5.promises.access(systemdUser, fs5.constants.W_OK);
+          await fs6.promises.access(systemdUser, fs6.constants.W_OK);
           return systemdUser;
         } catch {
           this.logger.debug(`Using tmp XDG_RUNTIME_DIR (not using ${systemdUser}: missing or not writable).`);
         }
         const fallback = path3.join(os5.tmpdir(), `unity-cli-xdg-runtime-${uid}`);
-        await fs5.promises.mkdir(fallback, { recursive: true, mode: 448 });
+        await fs6.promises.mkdir(fallback, { recursive: true, mode: 448 });
         return fallback;
       }
       async prepareLinuxAudioEnvironment() {
@@ -33143,7 +33143,7 @@ ${tail.map((line) => `  ${line}`).join("\n")}`);
             editorRootPath = path3.join(editorPath, "../../");
             break;
         }
-        fs5.accessSync(editorRootPath, fs5.constants.R_OK);
+        fs6.accessSync(editorRootPath, fs6.constants.R_OK);
         return editorRootPath;
       }
       /**
@@ -33210,14 +33210,14 @@ var require_elf = __commonJS({
     })();
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.ClearExecutableStack = ClearExecutableStack;
-    var fs5 = __importStar(require("fs"));
+    var fs6 = __importStar(require("fs"));
     var ELF_MAGIC = 1179403647;
     var ELFCLASS64 = 2;
     var ELFDATA2LSB = 1;
     var PT_GNU_STACK = 1685382481;
     var PF_X = 1;
     async function ClearExecutableStack(filePath) {
-      const handle = await fs5.promises.open(filePath, "r+");
+      const handle = await fs6.promises.open(filePath, "r+");
       try {
         const header = Buffer.alloc(64);
         const { bytesRead } = await handle.read(header, 0, header.length, 0);
@@ -33309,7 +33309,7 @@ var require_editor_uninstall = __commonJS({
     exports2.EditorSearchDirectories = EditorSearchDirectories;
     exports2.FindEditorOnDisk = FindEditorOnDisk;
     var child_process_1 = require("child_process");
-    var fs5 = __importStar(require("fs"));
+    var fs6 = __importStar(require("fs"));
     var os5 = __importStar(require("os"));
     var path3 = __importStar(require("path"));
     var logging_1 = require_logging();
@@ -33321,8 +33321,8 @@ var require_editor_uninstall = __commonJS({
         child.once("error", reject);
         child.once("close", (code) => resolve2(code ?? 1));
       }),
-      exists: (target) => fs5.existsSync(target),
-      remove: (target) => fs5.promises.rm(target, { recursive: true, force: true, maxRetries: 5, retryDelay: 1e3 }),
+      exists: (target) => fs6.existsSync(target),
+      remove: (target) => fs6.promises.rm(target, { recursive: true, force: true, maxRetries: 5, retryDelay: 1e3 }),
       delay: (ms) => new Promise((resolve2) => setTimeout(resolve2, ms)),
       isRoot: () => typeof process.getuid === "function" && process.getuid() === 0
     };
@@ -33417,7 +33417,7 @@ var require_editor_uninstall = __commonJS({
     }
     function readJson(file) {
       try {
-        return JSON.parse(fs5.readFileSync(file, "utf-8"));
+        return JSON.parse(fs6.readFileSync(file, "utf-8"));
       } catch {
         return void 0;
       }
@@ -33528,7 +33528,7 @@ var require_hub_logs = __commonJS({
     exports2.SummarizeHubErrors = SummarizeHubErrors;
     exports2.ReportHubLogOnFailure = ReportHubLogOnFailure;
     exports2.EntriesOfLastInvocation = EntriesOfLastInvocation;
-    var fs5 = __importStar(require("fs"));
+    var fs6 = __importStar(require("fs"));
     var path3 = __importStar(require("path"));
     var editor_uninstall_1 = require_editor_uninstall();
     var logging_1 = require_logging();
@@ -33587,11 +33587,11 @@ var require_hub_logs = __commonJS({
       const file = path3.join(directory, HUB_CLI_LOG_NAME);
       let fd;
       try {
-        fd = fs5.openSync(file, "r");
-        const size = fs5.fstatSync(fd).size;
+        fd = fs6.openSync(file, "r");
+        const size = fs6.fstatSync(fd).size;
         const length = Math.min(size, MAX_TAIL_BYTES);
         const buffer = Buffer.alloc(length);
-        fs5.readSync(fd, buffer, 0, length, size - length);
+        fs6.readSync(fd, buffer, 0, length, size - length);
         const lines = buffer.toString("utf-8").split(/\r?\n/);
         if (size > length) {
           lines.shift();
@@ -33602,7 +33602,7 @@ var require_hub_logs = __commonJS({
       } finally {
         if (fd !== void 0) {
           try {
-            fs5.closeSync(fd);
+            fs6.closeSync(fd);
           } catch {
           }
         }
@@ -33724,7 +33724,7 @@ var require_install_disk = __commonJS({
     exports2.WindowsDriveRoots = WindowsDriveRoots;
     exports2.ChooseInstallRoot = ChooseInstallRoot;
     exports2.RunWithInstallPath = RunWithInstallPath;
-    var fs5 = __importStar(require("fs"));
+    var fs6 = __importStar(require("fs"));
     var path3 = __importStar(require("path"));
     var GIB = 1024 * 1024 * 1024;
     exports2.EDITOR_BASE_BYTES = 10 * GIB;
@@ -33754,9 +33754,9 @@ var require_install_disk = __commonJS({
     function FreeBytes(target) {
       let current = path3.resolve(target);
       for (let i = 0; i < 64; i++) {
-        if (fs5.existsSync(current)) {
+        if (fs6.existsSync(current)) {
           try {
-            const stats = fs5.statfsSync(current);
+            const stats = fs6.statfsSync(current);
             return Number(stats.bavail) * Number(stats.bsize);
           } catch {
             return void 0;
@@ -33770,7 +33770,7 @@ var require_install_disk = __commonJS({
       }
       return void 0;
     }
-    function WindowsDriveRoots(exists2 = fs5.existsSync) {
+    function WindowsDriveRoots(exists2 = fs6.existsSync) {
       const roots = [];
       for (let code = "C".charCodeAt(0); code <= "Z".charCodeAt(0); code++) {
         const root = `${String.fromCharCode(code)}:\\`;
@@ -33861,7 +33861,7 @@ var require_unity_installer = __commonJS({
     exports2.resolveEditorExecutable = resolveEditorExecutable;
     exports2.moveMacInstalledItem = moveMacInstalledItem;
     exports2.getExecutableArchitectures = getExecutableArchitectures;
-    var fs5 = __importStar(require("fs"));
+    var fs6 = __importStar(require("fs"));
     var os5 = __importStar(require("os"));
     var path3 = __importStar(require("path"));
     var crypto_1 = require("crypto");
@@ -34037,7 +34037,7 @@ timeout 1200 apt-get $APT_OPTS install -y --no-install-recommends xvfb libgtk2.0
         } else {
           editorPath = await this.installCliEditor(resolvedVersion, modules, policy, options.rerunCommand);
         }
-        await fs5.promises.access(editorPath, fs5.constants.X_OK);
+        await fs6.promises.access(editorPath, fs6.constants.X_OK);
         await this.patchBeeBackend(editorPath);
         await this.patchLicensingClientStack(editorPath);
         return new unity_editor_1.UnityEditor(path3.normalize(editorPath), resolvedVersion);
@@ -34373,7 +34373,7 @@ ${result.stderr}`));
             }
             for (const moduleName of moduleNames) {
               const engineFolder = ARCHIVE_PLAYBACK_ENGINE_FOLDERS[moduleName] ?? `${moduleName}Support`;
-              if (fs5.existsSync(path3.join(installDir, "Editor", "Data", "PlaybackEngines", engineFolder))) {
+              if (fs6.existsSync(path3.join(installDir, "Editor", "Data", "PlaybackEngines", engineFolder))) {
                 continue;
               }
               this.logger.ci(`  > with module: ${moduleName}`);
@@ -34493,7 +34493,7 @@ ${result.stderr}`));
             throw new Error(`${path3.basename(url)} failed with exit code ${exitCode}`);
           }
         } finally {
-          await fs5.promises.rm(installerPath, { force: true });
+          await fs6.promises.rm(installerPath, { force: true });
         }
       }
       async installMacPackages(urls) {
@@ -34503,7 +34503,7 @@ ${result.stderr}`));
           try {
             await (0, utilities_1.Exec)("sudo", ["installer", "-pkg", pkgPath, "-target", "/"], { silent: true, showCommand: true });
           } finally {
-            await fs5.promises.rm(pkgPath, { force: true });
+            await fs6.promises.rm(pkgPath, { force: true });
           }
         }
       }
@@ -34512,30 +34512,30 @@ ${result.stderr}`));
        */
       async moveMacPlaybackEngines(targetPath) {
         const sourcePath = path3.join("/Applications", "Unity", "PlaybackEngines");
-        if (!fs5.existsSync(sourcePath)) {
+        if (!fs6.existsSync(sourcePath)) {
           throw new Error(`The module packages did not install anything into ${sourcePath}`);
         }
         const destinationPath = path3.join(targetPath, "PlaybackEngines");
-        await fs5.promises.mkdir(destinationPath, { recursive: true });
+        await fs6.promises.mkdir(destinationPath, { recursive: true });
         await claimMacInstalledItem(path3.dirname(sourcePath), false);
         await claimMacInstalledItem(sourcePath, true);
-        for (const item of await fs5.promises.readdir(sourcePath)) {
+        for (const item of await fs6.promises.readdir(sourcePath)) {
           await moveMacInstalledItem(path3.join(sourcePath, item), path3.join(destinationPath, item));
         }
-        await fs5.promises.rm(sourcePath, { recursive: true, force: true });
+        await fs6.promises.rm(sourcePath, { recursive: true, force: true });
       }
       /**
        * Moves an editor that a macOS package installed to /Applications/Unity into its versioned folder.
        */
       async moveMacApplicationsUnity(targetPath) {
         const unityAppPath = path3.join("/Applications", "Unity");
-        if (!fs5.existsSync(path3.join(unityAppPath, "Unity.app"))) {
+        if (!fs6.existsSync(path3.join(unityAppPath, "Unity.app"))) {
           throw new Error("Failed to find /Applications/Unity/Unity.app after installation.");
         }
         this.logger.debug(`Moving ${unityAppPath} to ${targetPath}...`);
-        await fs5.promises.mkdir(targetPath, { recursive: true });
+        await fs6.promises.mkdir(targetPath, { recursive: true });
         await claimMacInstalledItem(unityAppPath, false);
-        for (const item of await fs5.promises.readdir(unityAppPath)) {
+        for (const item of await fs6.promises.readdir(unityAppPath)) {
           if (item === "Hub") {
             continue;
           }
@@ -34543,7 +34543,7 @@ ${result.stderr}`));
           await claimMacInstalledItem(source, true);
           await moveMacInstalledItem(source, path3.join(targetPath, item));
         }
-        await fs5.promises.chmod(targetPath, 493);
+        await fs6.promises.chmod(targetPath, 493);
       }
       /**
        * Rejects versions and changesets that are not plain Unity release identifiers before they become URLs and paths.
@@ -34586,7 +34586,7 @@ ${result.stderr}`));
               }
               mountPoint = mountPointMatch[0];
               const pkgPath = path3.join(mountPoint, "Unity.pkg");
-              await fs5.promises.access(pkgPath, fs5.constants.R_OK);
+              await fs6.promises.access(pkgPath, fs6.constants.R_OK);
               await (0, utilities_1.Exec)("sudo", ["installer", "-pkg", pkgPath, "-target", "/", "-verboseR"], { silent: true, showCommand: true });
               await this.moveMacApplicationsUnity(installDir);
             } finally {
@@ -34595,7 +34595,7 @@ ${result.stderr}`));
                   await (0, utilities_1.Exec)("hdiutil", ["detach", mountPoint, "-quiet"], { silent: true, showCommand: true });
                 }
               } finally {
-                await fs5.promises.rm(installerPath, { force: true });
+                await fs6.promises.rm(installerPath, { force: true });
               }
             }
             break;
@@ -34638,7 +34638,7 @@ ${result.stderr}`));
           try {
             await (0, utilities_1.Exec)("sudo", ["dpkg", "-i", downloadPath]);
           } finally {
-            await fs5.promises.rm(downloadPath, { force: true });
+            await fs6.promises.rm(downloadPath, { force: true });
           }
         }
       }
@@ -34653,7 +34653,7 @@ ${result.stderr}`));
           const beeBackend = path3.join(dataPath, "bee_backend");
           const dotBeeBackend = path3.join(dataPath, ".bee_backend");
           try {
-            await fs5.promises.link(beeBackend, dotBeeBackend);
+            await fs6.promises.link(beeBackend, dotBeeBackend);
           } catch (error2) {
             const code = error2.code;
             if (code === "ENOENT") {
@@ -34663,7 +34663,7 @@ ${result.stderr}`));
               throw error2;
             }
             try {
-              await fs5.promises.access(beeBackend);
+              await fs6.promises.access(beeBackend);
               return;
             } catch {
               this.logger.ci("Restoring the Bee Backend wrapper an earlier run did not finish...");
@@ -34684,8 +34684,8 @@ for ((i = 0; i < "\${#args[@]}"; ++i)); do
 done
 "$(dirname "$0")/.$(basename "$0")" "\${args[@]}"`;
           const tempWrapper = path3.join(dataPath, `.bee_backend.${(0, crypto_1.randomUUID)()}.tmp`);
-          await fs5.promises.writeFile(tempWrapper, wrapperSource, { encoding: "utf-8", mode: 493, flag: "wx" });
-          await fs5.promises.rename(tempWrapper, beeBackend);
+          await fs6.promises.writeFile(tempWrapper, wrapperSource, { encoding: "utf-8", mode: 493, flag: "wx" });
+          await fs6.promises.rename(tempWrapper, beeBackend);
         }
       }
       /**
@@ -34701,7 +34701,7 @@ done
         const licensingPath = path3.join(path3.dirname(editorPath), "Data", "Resources", "Licensing");
         let entries;
         try {
-          entries = await fs5.promises.readdir(licensingPath, { recursive: true });
+          entries = await fs6.promises.readdir(licensingPath, { recursive: true });
         } catch (error2) {
           if (error2.code === "ENOENT") {
             return;
@@ -34856,10 +34856,10 @@ done
     };
     exports2.UnityInstaller = UnityInstaller;
     function resolveEditorExecutable(location) {
-      if (!location || !fs5.existsSync(location)) {
+      if (!location || !fs6.existsSync(location)) {
         return void 0;
       }
-      if (fs5.statSync(location).isFile()) {
+      if (fs6.statSync(location).isFile()) {
         return location;
       }
       let candidates;
@@ -34883,7 +34883,7 @@ done
           ];
           break;
       }
-      return candidates.find((candidate) => fs5.existsSync(candidate) && fs5.statSync(candidate).isFile());
+      return candidates.find((candidate) => fs6.existsSync(candidate) && fs6.statSync(candidate).isFile());
     }
     function tempInstallerPath(extension) {
       return path3.join((0, utilities_1.GetTempDir)(), `unity-installer-${(0, crypto_1.randomUUID)()}${extension}`);
@@ -34897,29 +34897,29 @@ done
       await (0, utilities_1.Exec)("sudo", ["chmod", ...recursive ? ["-R"] : [], "u+w", source], { silent: true, showCommand: true });
     }
     async function moveMacInstalledItem(source, destination) {
-      await fs5.promises.rm(destination, { recursive: true, force: true });
+      await fs6.promises.rm(destination, { recursive: true, force: true });
       try {
-        await fs5.promises.rename(source, destination);
+        await fs6.promises.rename(source, destination);
       } catch (error2) {
         if (error2.code !== "EXDEV") {
           throw error2;
         }
         await copyKeepingSymlinks(source, destination);
-        await fs5.promises.rm(source, { recursive: true, force: true });
+        await fs6.promises.rm(source, { recursive: true, force: true });
       }
     }
     async function copyKeepingSymlinks(source, destination) {
-      const stat2 = await fs5.promises.lstat(source);
+      const stat2 = await fs6.promises.lstat(source);
       if (stat2.isSymbolicLink()) {
-        await fs5.promises.symlink(await fs5.promises.readlink(source), destination);
+        await fs6.promises.symlink(await fs6.promises.readlink(source), destination);
       } else if (stat2.isDirectory()) {
-        await fs5.promises.mkdir(destination, { mode: stat2.mode & 4095 });
-        for (const entry of await fs5.promises.readdir(source)) {
+        await fs6.promises.mkdir(destination, { mode: stat2.mode & 4095 });
+        for (const entry of await fs6.promises.readdir(source)) {
           await copyKeepingSymlinks(path3.join(source, entry), path3.join(destination, entry));
         }
       } else {
-        await fs5.promises.copyFile(source, destination);
-        await fs5.promises.chmod(destination, stat2.mode & 4095);
+        await fs6.promises.copyFile(source, destination);
+        await fs6.promises.chmod(destination, stat2.mode & 4095);
       }
     }
     function getExecutableArchitectures(executablePath) {
@@ -34929,12 +34929,12 @@ done
       const cpuTypes = { 16777223: "X86_64", 16777228: "ARM64" };
       let header;
       try {
-        const fd = fs5.openSync(executablePath, "r");
+        const fd = fs6.openSync(executablePath, "r");
         try {
           header = Buffer.alloc(4096);
-          fs5.readSync(fd, header, 0, header.length, 0);
+          fs6.readSync(fd, header, 0, header.length, 0);
         } finally {
-          fs5.closeSync(fd);
+          fs6.closeSync(fd);
         }
       } catch {
         return void 0;
@@ -35186,7 +35186,7 @@ var require_dist2 = __commonJS({
 });
 
 // src/index.ts
-var fs4 = __toESM(require("fs"));
+var fs5 = __toESM(require("fs"));
 var path2 = __toESM(require("path"));
 
 // node_modules/@actions/core/lib/command.js
@@ -35700,11 +35700,38 @@ function endGroup() {
 }
 
 // src/index.ts
+var import_unity_cli2 = __toESM(require_dist2());
+var import_failure_markers2 = __toESM(require_failure_markers());
+
+// src/editor-log.ts
+var fs3 = __toESM(require("fs"));
+var import_crypto = require("crypto");
 var import_unity_cli = __toESM(require_dist2());
 var import_failure_markers = __toESM(require_failure_markers());
+var MAX_LINES = 200;
+function PrintEditorLog(output) {
+  const logPath = output.match(/See log: ([^\r\n]+\.log)/)?.[1];
+  if (!logPath) {
+    return void 0;
+  }
+  let lines;
+  try {
+    lines = (0, import_unity_cli.SanitizeLogText)(fs3.readFileSync(logPath, "utf8")).trimEnd().split(/\r?\n/);
+  } catch (error2) {
+    warning(`Could not read the Unity editor log at ${logPath}: ${error2 instanceof Error ? error2.message : String(error2)}`);
+    return void 0;
+  }
+  const token = (0, import_crypto.randomUUID)();
+  startGroup(`Unity editor log, last ${Math.min(lines.length, MAX_LINES)} of ${lines.length} lines: ${logPath}`);
+  info(`::stop-commands::${token}`);
+  info(lines.slice(-MAX_LINES).join("\n"));
+  info(`::${token}::`);
+  endGroup();
+  return (0, import_failure_markers.FindLicenseExhaustedLine)(lines);
+}
 
 // src/templates.ts
-var fs3 = __toESM(require("fs"));
+var fs4 = __toESM(require("fs"));
 var path = __toESM(require("path"));
 function ParseTemplatePrefixes(input) {
   const prefixes = [];
@@ -35752,11 +35779,11 @@ function GetBundledTemplates(unityEditor) {
   const editorRoot = path.dirname(unityEditor.editorPath);
   const templateDir = process.platform === "darwin" ? path.join(path.dirname(editorRoot), "Resources", "PackageManager", "ProjectTemplates") : path.join(editorRoot, "Data", "Resources", "PackageManager", "ProjectTemplates");
   debug(`Looking for templates in: ${templateDir}`);
-  if (!fs3.existsSync(templateDir) || !fs3.statSync(templateDir).isDirectory()) {
+  if (!fs4.existsSync(templateDir) || !fs4.statSync(templateDir).isDirectory()) {
     return [];
   }
   const templates = [];
-  for (const entry of fs3.readdirSync(templateDir, { withFileTypes: true })) {
+  for (const entry of fs4.readdirSync(templateDir, { withFileTypes: true })) {
     if (entry.isFile() && (entry.name.endsWith(".tgz") || entry.name.endsWith(".tar.gz"))) {
       templates.push(path.join(templateDir, entry.name));
     }
@@ -35773,7 +35800,7 @@ async function main() {
     if (!process.env.UNITY_EDITOR_PATH) {
       throw new Error("UNITY_EDITOR_PATH environment variable must be set!");
     }
-    const unityEditor = new import_unity_cli.UnityEditor(process.env.UNITY_EDITOR_PATH);
+    const unityEditor = new import_unity_cli2.UnityEditor(process.env.UNITY_EDITOR_PATH);
     info(`Using Unity Editor at path:
   > ${unityEditor.editorPath}`);
     const prefixes = ParseTemplatePrefixes(getInput("template-name"));
@@ -35788,7 +35815,7 @@ async function main() {
     setOutput("project-path", projectPath);
   } catch (error2) {
     const message = error2 instanceof Error ? error2.message : String(error2);
-    const marker = (0, import_failure_markers.ClassifyFailure)(message);
+    const marker = (0, import_failure_markers2.ClassifyFailure)(message);
     if (marker) {
       notice(`Retryable failure: ${message}`, { title: marker });
     }
@@ -35796,7 +35823,7 @@ async function main() {
   }
 }
 async function createProject(unityEditor, projectDirectory, projectName, projectPath, prefixes) {
-  const cli = await import_unity_cli.UnityCli.Get();
+  const cli = await import_unity_cli2.UnityCli.Get();
   await registerEditor(cli, unityEditor);
   const templates = await cli.ListTemplates(unityEditor.version.version);
   startGroup("Available Unity Project Templates:");
@@ -35815,7 +35842,7 @@ async function createProject(unityEditor, projectDirectory, projectName, project
   > ${templateId}`);
   info(`Creating Unity project at:
   > ${projectPath}`);
-  await fs4.promises.mkdir(path2.resolve(projectDirectory), { recursive: true });
+  await fs5.promises.mkdir(path2.resolve(projectDirectory), { recursive: true });
   const args = [
     "projects",
     "create",
@@ -35831,18 +35858,21 @@ async function createProject(unityEditor, projectDirectory, projectName, project
   ];
   const result = await cli.Run(args, { stream: true });
   if (result.exitCode !== 0) {
+    const output = `${result.stdout}
+${result.stderr}`.trim();
+    const licenseLine = PrintEditorLog(output);
     throw new Error(`unity ${args.join(" ")} failed with exit code ${result.exitCode}
-${`${result.stdout}
-${result.stderr}`.trim()}`);
+${output}${licenseLine ? `
+${licenseLine}` : ""}`);
   }
-  if (!fs4.existsSync(path2.join(projectPath, "ProjectSettings", "ProjectVersion.txt"))) {
+  if (!fs5.existsSync(path2.join(projectPath, "ProjectSettings", "ProjectVersion.txt"))) {
     throw new Error(`The Unity CLI did not create a project at ${projectPath}`);
   }
 }
 async function registerEditor(cli, unityEditor) {
   const version = unityEditor.version.version;
   const { exitCode, envelope } = await cli.RunJson(["editors", "path", version]);
-  const registeredPath = exitCode === 0 && envelope?.success !== false ? (0, import_unity_cli.FindAbsolutePath)(envelope?.data) : void 0;
+  const registeredPath = exitCode === 0 && envelope?.success !== false ? (0, import_unity_cli2.FindAbsolutePath)(envelope?.data) : void 0;
   if (registeredPath) {
     debug(`Unity ${version} is registered at ${registeredPath}`);
     return;
@@ -35893,7 +35923,7 @@ ${error2 instanceof Error ? error2.message : String(error2)}`);
 }
 function projectCreated(projectPath, logPath) {
   try {
-    return fs4.existsSync(path2.join(projectPath, "ProjectSettings", "ProjectVersion.txt")) && fs4.readFileSync(logPath, "utf8").includes("Batchmode quit successfully invoked");
+    return fs5.existsSync(path2.join(projectPath, "ProjectSettings", "ProjectVersion.txt")) && fs5.readFileSync(logPath, "utf8").includes("Batchmode quit successfully invoked");
   } catch {
     return false;
   }

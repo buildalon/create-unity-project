@@ -3,6 +3,7 @@ import * as path from 'path';
 import * as core from '@actions/core';
 import { FindAbsolutePath, UnityCli, UnityEditor } from '@rage-against-the-pixel/unity-cli';
 import { ClassifyFailure } from '@rage-against-the-pixel/unity-cli/dist/failure-markers';
+import { PrintEditorLog } from './editor-log';
 import { GetBundledTemplateId, GetBundledTemplates, MatchTemplate, ParseTemplatePrefixes } from './templates';
 
 async function main() {
@@ -86,8 +87,10 @@ async function createProject(unityEditor: UnityEditor, projectDirectory: string,
     const result = await cli.Run(args, { stream: true });
 
     if (result.exitCode !== 0) {
+        const output = `${result.stdout}\n${result.stderr}`.trim();
+        const licenseLine = PrintEditorLog(output);
         // the output goes into the message, so a failure a rerun can clear is classified from it
-        throw new Error(`unity ${args.join(' ')} failed with exit code ${result.exitCode}\n${`${result.stdout}\n${result.stderr}`.trim()}`);
+        throw new Error(`unity ${args.join(' ')} failed with exit code ${result.exitCode}\n${output}${licenseLine ? `\n${licenseLine}` : ''}`);
     }
 
     if (!fs.existsSync(path.join(projectPath, 'ProjectSettings', 'ProjectVersion.txt'))) {
