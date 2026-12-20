@@ -5,7 +5,7 @@ import * as core from '@actions/core';
 import { randomUUID } from 'crypto';
 import { StringDecoder } from 'string_decoder';
 import { SanitizeLogText } from '@rage-against-the-pixel/unity-cli';
-import { ClassifyFailure, LICENSE_EXHAUSTED_MARKER } from '@rage-against-the-pixel/unity-cli/dist/failure-markers';
+import { FindLicenseExhaustedLine, LICENSE_EXHAUSTED_MARKER } from '@rage-against-the-pixel/unity-cli/dist/failure-markers';
 
 const MAX_LINES = 200;
 const MAX_LINE_LENGTH = 4096;
@@ -99,7 +99,7 @@ function readLog(logPath: string) {
         while ((count = fs.readSync(file, chunk, 0, Math.min(CHUNK_SIZE, remaining), null)) > 0) {
             remaining -= count;
             const text = decoder.write(chunk.subarray(0, count));
-            if (ClassifyFailure(overlap + text) === LICENSE_EXHAUSTED_MARKER) {
+            if (FindLicenseExhaustedLine((overlap + text).split('\n'))) {
                 marker = LICENSE_EXHAUSTED_MARKER;
             }
 

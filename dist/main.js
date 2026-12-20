@@ -31150,8 +31150,8 @@ var require_failure_markers = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.GRADLE_DOWNLOAD_FAILURE = exports2.TRANSIENT_FAILURE_MARKER = exports2.LICENSE_EXHAUSTED_MARKER = void 0;
-    exports2.ClassifyFailure = ClassifyFailure3;
-    exports2.FindLicenseExhaustedLine = FindLicenseExhaustedLine;
+    exports2.ClassifyFailure = ClassifyFailure2;
+    exports2.FindLicenseExhaustedLine = FindLicenseExhaustedLine2;
     exports2.FindGradleDownloadLine = FindGradleDownloadLine;
     exports2.ReportFailure = ReportFailure;
     var logging_1 = require_logging();
@@ -31163,7 +31163,7 @@ var require_failure_markers = __commonJS({
     var TRANSIENT_PATTERN = /HTTP 5\d\d|Bad Gateway|Service Unavailable|Gateway Time-?out|ECONNRESET|ECONNABORTED|ETIMEDOUT|EAI_AGAIN|socket hang up|retryable exit code/i;
     var GRADLE_DOWNLOAD_PATTERN = /could not resolve plugin artifact|Failed to get resource: (?:GET|HEAD)|Received status code (?:429|5\d\d)|Could not (?:GET|HEAD) '/i;
     exports2.GRADLE_DOWNLOAD_FAILURE = "Gradle could not download a dependency";
-    function ClassifyFailure3(message) {
+    function ClassifyFailure2(message) {
       const primary = message.split("\nBefore the fallback:")[0] ?? message;
       if (primary.includes(exports2.GRADLE_DOWNLOAD_FAILURE)) {
         return exports2.TRANSIENT_FAILURE_MARKER;
@@ -31176,8 +31176,8 @@ var require_failure_markers = __commonJS({
       }
       return void 0;
     }
-    function FindLicenseExhaustedLine(lines) {
-      return lines.map((line) => line.trim()).find((line) => ClassifyFailure3(line) === exports2.LICENSE_EXHAUSTED_MARKER);
+    function FindLicenseExhaustedLine2(lines) {
+      return lines.map((line) => line.trim()).find((line) => ClassifyFailure2(line) === exports2.LICENSE_EXHAUSTED_MARKER);
     }
     function FindGradleDownloadLine(lines) {
       return lines.map((line) => line.trim()).find((line) => GRADLE_DOWNLOAD_PATTERN.test(line));
@@ -31188,7 +31188,7 @@ var require_failure_markers = __commonJS({
         logging_1.Logger.instance.annotate(logging_1.LogLevel.ERROR, message, void 0, void 0, void 0, void 0, void 0, error2.title);
         return;
       }
-      const marker = error2 instanceof unity_cli_1.UnityCliError && error2.exitCode === unity_cli_1.UNITY_CLI_TESTS_FAILED_EXIT_CODE ? void 0 : ClassifyFailure3(message);
+      const marker = error2 instanceof unity_cli_1.UnityCliError && error2.exitCode === unity_cli_1.UNITY_CLI_TESTS_FAILED_EXIT_CODE ? void 0 : ClassifyFailure2(message);
       if (marker) {
         logging_1.Logger.instance.annotate(logging_1.LogLevel.INFO, `Retryable failure: ${message}`, void 0, void 0, void 0, void 0, void 0, marker);
       }
@@ -35770,7 +35770,7 @@ function readLog(logPath) {
     while ((count = fs3.readSync(file, chunk, 0, Math.min(CHUNK_SIZE, remaining), null)) > 0) {
       remaining -= count;
       const text = decoder.write(chunk.subarray(0, count));
-      if ((0, import_failure_markers.ClassifyFailure)(overlap + text) === import_failure_markers.LICENSE_EXHAUSTED_MARKER) {
+      if ((0, import_failure_markers.FindLicenseExhaustedLine)((overlap + text).split("\n"))) {
         marker = import_failure_markers.LICENSE_EXHAUSTED_MARKER;
       }
       overlap = (overlap + text).slice(-CHUNK_OVERLAP);
