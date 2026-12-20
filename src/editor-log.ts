@@ -18,36 +18,39 @@ const CHUNK_OVERLAP = 64;
 /**
  * List the temp folders the Unity CLI keeps editor logs of project creation in.
  * Taken before a command, it tells the folder of that command from those of earlier ones.
- * @returns The folder names, or undefined when the temp directory can't be listed.
+ * @returns The paths of the folders, or undefined when the temp directory can't be listed.
  */
-export function GetEditorLogFolders(): Set<string> | undefined {
+export function GetEditorLogFolders(): string[] | undefined {
     try {
-        return new Set(fs.readdirSync(os.tmpdir()).filter(name => name.startsWith('unity-hub-cli-create-')));
+        const temp = fs.realpathSync.native(os.tmpdir());
+        return fs.readdirSync(temp).filter(name => name.startsWith('unity-hub-cli-create-')).map(name => path.join(temp, name));
     } catch {
         return undefined;
     }
 }
 
 /**
- * Print the end of the editor log a failed Unity CLI command names, which is a temp file that is gone after the job.
- * @param output The output of the Unity CLI command.
+ * Print the end of the editor log of a failed Unity CLI command, which is a temp file that is gone after the job.
+ * @param output The output of the Unity CLI command, which names its log.
  * @param earlierFolders The log folders that existed before the command started. Without them, no log is read.
- * @returns Whether the log names an exhausted license seat.
+ * @returns The retry marker, when the log names a license limit a rerun can clear.
  */
-export function PrintEditorLog(output: string, earlierFolders: Set<string> | undefined): boolean {
-    const logPath = output.match(/See log: ([^\r\n]+[\\/]unity-hub-cli-create-[\w-]+[\\/]Editor\.log)/)?.[1];
+export function PrintEditorLog(output: string, earlierFolders: string[] | undefined): string | undefined {
+    // the output only picks one of the folders that are new, so it can't lead to any other file on the runner
+    const folder = earlierFolders && GetEditorLogFolders()?.find(f => !earlierFolders.includes(f) && output.includes(path.basename(f)));
 
-    if (!logPath || !earlierFolders || earlierFolders.has(path.basename(path.dirname(logPath))) || !isInTemp(logPath)) {
-        return false;
+    if (!folder) {
+        return undefined;
     }
 
-    let log: { tail: string[]; total: number; licenseExhausted: boolean };
+    const logPath = path.join(folder, 'Editor.log');
+    let log: { tail: string[]; total: number; marker: string | undefined };
 
     try {
         log = readLog(logPath);
     } catch (error) {
         core.warning(`Could not read the Unity editor log at ${logPath}: ${error instanceof Error ? error.message : String(error)}`);
-        return false;
+        return undefined;
     }
 
     // a log line must never run as a workflow command
@@ -57,18 +60,18 @@ export function PrintEditorLog(output: string, earlierFolders: Set<string> | und
     core.info(log.tail.join('\n'));
     core.info(`::${token}::`);
     core.endGroup();
-    return log.licenseExhausted;
+    return log.marker;
 }
 
 /**
- * Read a log in chunks, keeping only its sanitized tail and whether it names an exhausted license seat.
+ * Read a log in chunks, keeping only its sanitized tail and the retry marker if it names a license limit.
  * @param logPath The path of the log.
  */
 function readLog(logPath: string) {
     const tail: string[] = [];
     let tailLength = 0;
     let total = 0;
-    let licenseExhausted = false;
+    let marker: string | undefined = undefined;
 
     const addLine = (text: string) => {
         const line = SanitizeLogText(cutLine(text));
@@ -96,7 +99,10 @@ function readLog(logPath: string) {
         while ((count = fs.readSync(file, chunk, 0, Math.min(CHUNK_SIZE, remaining), null)) > 0) {
             remaining -= count;
             const text = decoder.write(chunk.subarray(0, count));
-            licenseExhausted ||= ClassifyFailure(overlap + text) === LICENSE_EXHAUSTED_MARKER;
+            if (ClassifyFailure(overlap + text) === LICENSE_EXHAUSTED_MARKER) {
+                marker = LICENSE_EXHAUSTED_MARKER;
+            }
+
             overlap = (overlap + text).slice(-CHUNK_OVERLAP);
             const lines = (pending + text).split('\n');
             // the rest of a line that is already too long is not kept
@@ -111,23 +117,12 @@ function readLog(logPath: string) {
         fs.closeSync(file);
     }
 
-    return { tail, total, licenseExhausted };
+    return { tail, total, marker };
 }
 
 /**
- * Whether a path names a file in a folder directly in the temp directory, without touching the path.
- * @param logPath The path of the log.
- */
-function isInTemp(logPath: string): boolean {
-    const normalize = (dir: string) => process.platform === 'win32' ? path.resolve(dir).toLowerCase() : path.resolve(dir);
-    const parent = normalize(path.dirname(path.dirname(logPath)));
-    // the Unity CLI can print the temp directory with its links resolved, as on macOS
-    return parent === normalize(os.tmpdir()) || parent === normalize(fs.realpathSync.native(os.tmpdir()));
-}
-
-/**
- * Make sure an opened log is a regular file in a folder of this user, and that no link led to it: the path comes from
- * command output, and the log is printed to a workflow log anyone may read.
+ * Make sure an opened log is a regular file in a folder of this user, and that no link led to it, since the log is
+ * printed to a workflow log anyone may read.
  * @param file The opened log.
  * @param logPath The path it was opened with.
  * @returns The size of the log.

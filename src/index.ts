@@ -6,6 +6,13 @@ import { ClassifyFailure } from '@rage-against-the-pixel/unity-cli/dist/failure-
 import { GetEditorLogFolders, PrintEditorLog } from './editor-log';
 import { GetBundledTemplateId, GetBundledTemplates, MatchTemplate, ParseTemplatePrefixes } from './templates';
 
+/** A failure to create a project, with the retry marker its editor log calls for. */
+class CreateProjectError extends Error {
+    constructor(message: string, readonly marker?: string) {
+        super(message);
+    }
+}
+
 async function main() {
     try {
         if (!process.env.UNITY_EDITOR_PATH) {
@@ -31,7 +38,7 @@ async function main() {
     } catch (error: any) {
         const message = error instanceof Error ? error.message : String(error);
         // a failure a rerun can clear gets a notice titled with its marker, which retry-failed-jobs looks for
-        const marker = ClassifyFailure(message);
+        const marker = (error instanceof CreateProjectError ? error.marker : undefined) ?? ClassifyFailure(message);
 
         if (marker) {
             core.notice(`Retryable failure: ${message}`, { title: marker });
@@ -89,9 +96,9 @@ async function createProject(unityEditor: UnityEditor, projectDirectory: string,
 
     if (result.exitCode !== 0) {
         const output = `${result.stdout}\n${result.stderr}`.trim();
-        const licenseExhausted = PrintEditorLog(output, earlierLogFolders);
+        const marker = PrintEditorLog(output, earlierLogFolders);
         // the output goes into the message, so a failure a rerun can clear is classified from it
-        throw new Error(`unity ${args.join(' ')} failed with exit code ${result.exitCode}\n${output}${licenseExhausted ? '\nThe editor log names no free seats' : ''}`);
+        throw new CreateProjectError(`unity ${args.join(' ')} failed with exit code ${result.exitCode}\n${output}`, marker);
     }
 
     if (!fs.existsSync(path.join(projectPath, 'ProjectSettings', 'ProjectVersion.txt'))) {

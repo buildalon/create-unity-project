@@ -2153,9 +2153,9 @@ var require_dispatcher_base = __commonJS({
       }
       close(callback) {
         if (callback === void 0) {
-          return new Promise((resolve3, reject) => {
+          return new Promise((resolve2, reject) => {
             this.close((err, data) => {
-              return err ? reject(err) : resolve3(data);
+              return err ? reject(err) : resolve2(data);
             });
           });
         }
@@ -2193,12 +2193,12 @@ var require_dispatcher_base = __commonJS({
           err = null;
         }
         if (callback === void 0) {
-          return new Promise((resolve3, reject) => {
+          return new Promise((resolve2, reject) => {
             this.destroy(err, (err2, data) => {
               return err2 ? (
                 /* istanbul ignore next: should never error */
                 reject(err2)
-              ) : resolve3(data);
+              ) : resolve2(data);
             });
           });
         }
@@ -4465,8 +4465,8 @@ var require_util2 = __commonJS({
     function createDeferredPromise() {
       let res;
       let rej;
-      const promise = new Promise((resolve3, reject) => {
-        res = resolve3;
+      const promise = new Promise((resolve2, reject) => {
+        res = resolve2;
         rej = reject;
       });
       return { promise, resolve: res, reject: rej };
@@ -6729,12 +6729,12 @@ upgrade: ${upgrade}\r
           cb();
         }
       }
-      const waitForDrain = () => new Promise((resolve3, reject) => {
+      const waitForDrain = () => new Promise((resolve2, reject) => {
         assert(callback === null);
         if (socket[kError]) {
           reject(socket[kError]);
         } else {
-          callback = resolve3;
+          callback = resolve2;
         }
       });
       socket.on("close", onDrain).on("drain", onDrain);
@@ -7404,12 +7404,12 @@ var require_client_h2 = __commonJS({
           cb();
         }
       }
-      const waitForDrain = () => new Promise((resolve3, reject) => {
+      const waitForDrain = () => new Promise((resolve2, reject) => {
         assert(callback === null);
         if (socket[kError]) {
           reject(socket[kError]);
         } else {
-          callback = resolve3;
+          callback = resolve2;
         }
       });
       h2stream.on("close", onDrain).on("drain", onDrain);
@@ -7892,16 +7892,16 @@ var require_client = __commonJS({
         return this[kNeedDrain] < 2;
       }
       async [kClose]() {
-        return new Promise((resolve3) => {
+        return new Promise((resolve2) => {
           if (this[kSize]) {
-            this[kClosedResolve] = resolve3;
+            this[kClosedResolve] = resolve2;
           } else {
-            resolve3(null);
+            resolve2(null);
           }
         });
       }
       async [kDestroy](err) {
-        return new Promise((resolve3) => {
+        return new Promise((resolve2) => {
           const requests = this[kQueue].splice(this[kPendingIdx]);
           for (let i = 0; i < requests.length; i++) {
             const request = requests[i];
@@ -7912,7 +7912,7 @@ var require_client = __commonJS({
               this[kClosedResolve]();
               this[kClosedResolve] = null;
             }
-            resolve3(null);
+            resolve2(null);
           };
           if (this[kHTTPContext]) {
             this[kHTTPContext].destroy(err, callback);
@@ -7963,7 +7963,7 @@ var require_client = __commonJS({
         });
       }
       try {
-        const socket = await new Promise((resolve3, reject) => {
+        const socket = await new Promise((resolve2, reject) => {
           client[kConnector]({
             host,
             hostname,
@@ -7975,7 +7975,7 @@ var require_client = __commonJS({
             if (err) {
               reject(err);
             } else {
-              resolve3(socket2);
+              resolve2(socket2);
             }
           });
         });
@@ -8311,8 +8311,8 @@ var require_pool_base = __commonJS({
         if (this[kQueue].isEmpty()) {
           await Promise.all(this[kClients].map((c) => c.close()));
         } else {
-          await new Promise((resolve3) => {
-            this[kClosedResolve] = resolve3;
+          await new Promise((resolve2) => {
+            this[kClosedResolve] = resolve2;
           });
         }
       }
@@ -9587,7 +9587,7 @@ var require_readable = __commonJS({
         if (this._readableState.closeEmitted) {
           return null;
         }
-        return await new Promise((resolve3, reject) => {
+        return await new Promise((resolve2, reject) => {
           if (this[kContentLength] > limit) {
             this.destroy(new AbortError());
           }
@@ -9600,7 +9600,7 @@ var require_readable = __commonJS({
             if (signal?.aborted) {
               reject(signal.reason ?? new AbortError());
             } else {
-              resolve3(null);
+              resolve2(null);
             }
           }).on("error", noop).on("data", function(chunk) {
             limit -= chunk.length;
@@ -9619,7 +9619,7 @@ var require_readable = __commonJS({
     }
     async function consume(stream, type) {
       assert(!stream[kConsume]);
-      return new Promise((resolve3, reject) => {
+      return new Promise((resolve2, reject) => {
         if (isUnusable(stream)) {
           const rState = stream._readableState;
           if (rState.destroyed && rState.closeEmitted === false) {
@@ -9636,7 +9636,7 @@ var require_readable = __commonJS({
             stream[kConsume] = {
               type,
               stream,
-              resolve: resolve3,
+              resolve: resolve2,
               reject,
               length: 0,
               body: []
@@ -9706,18 +9706,18 @@ var require_readable = __commonJS({
       return buffer;
     }
     function consumeEnd(consume2) {
-      const { type, body, resolve: resolve3, stream, length } = consume2;
+      const { type, body, resolve: resolve2, stream, length } = consume2;
       try {
         if (type === "text") {
-          resolve3(chunksDecode(body, length));
+          resolve2(chunksDecode(body, length));
         } else if (type === "json") {
-          resolve3(JSON.parse(chunksDecode(body, length)));
+          resolve2(JSON.parse(chunksDecode(body, length)));
         } else if (type === "arrayBuffer") {
-          resolve3(chunksConcat(body, length).buffer);
+          resolve2(chunksConcat(body, length).buffer);
         } else if (type === "blob") {
-          resolve3(new Blob(body, { type: stream[kContentType] }));
+          resolve2(new Blob(body, { type: stream[kContentType] }));
         } else if (type === "bytes") {
-          resolve3(chunksConcat(body, length));
+          resolve2(chunksConcat(body, length));
         }
         consumeFinish(consume2);
       } catch (err) {
@@ -9974,9 +9974,9 @@ var require_api_request = __commonJS({
     };
     function request(opts, callback) {
       if (callback === void 0) {
-        return new Promise((resolve3, reject) => {
+        return new Promise((resolve2, reject) => {
           request.call(this, opts, (err, data) => {
-            return err ? reject(err) : resolve3(data);
+            return err ? reject(err) : resolve2(data);
           });
         });
       }
@@ -10203,9 +10203,9 @@ var require_api_stream = __commonJS({
     };
     function stream(opts, factory, callback) {
       if (callback === void 0) {
-        return new Promise((resolve3, reject) => {
+        return new Promise((resolve2, reject) => {
           stream.call(this, opts, factory, (err, data) => {
-            return err ? reject(err) : resolve3(data);
+            return err ? reject(err) : resolve2(data);
           });
         });
       }
@@ -10490,9 +10490,9 @@ var require_api_upgrade = __commonJS({
     };
     function upgrade(opts, callback) {
       if (callback === void 0) {
-        return new Promise((resolve3, reject) => {
+        return new Promise((resolve2, reject) => {
           upgrade.call(this, opts, (err, data) => {
-            return err ? reject(err) : resolve3(data);
+            return err ? reject(err) : resolve2(data);
           });
         });
       }
@@ -10584,9 +10584,9 @@ var require_api_connect = __commonJS({
     };
     function connect(opts, callback) {
       if (callback === void 0) {
-        return new Promise((resolve3, reject) => {
+        return new Promise((resolve2, reject) => {
           connect.call(this, opts, (err, data) => {
-            return err ? reject(err) : resolve3(data);
+            return err ? reject(err) : resolve2(data);
           });
         });
       }
@@ -14458,7 +14458,7 @@ var require_fetch = __commonJS({
       function dispatch({ body }) {
         const url = requestCurrentURL(request);
         const agent = fetchParams.controller.dispatcher;
-        return new Promise((resolve3, reject) => agent.dispatch(
+        return new Promise((resolve2, reject) => agent.dispatch(
           {
             path: url.pathname + url.search,
             origin: url.origin,
@@ -14534,7 +14534,7 @@ var require_fetch = __commonJS({
               }
               this.body = new Readable({ read: resume });
               const onError = this.onError.bind(this);
-              resolve3({
+              resolve2({
                 status,
                 statusText,
                 headersList,
@@ -14577,7 +14577,7 @@ var require_fetch = __commonJS({
               for (let i = 0; i < rawHeaders.length; i += 2) {
                 headersList.append(bufferToLowerCasedHeaderName(rawHeaders[i]), rawHeaders[i + 1].toString("latin1"), true);
               }
-              resolve3({
+              resolve2({
                 status,
                 statusText: STATUS_CODES[status],
                 headersList,
@@ -18330,8 +18330,8 @@ var require_util8 = __commonJS({
       return true;
     }
     function delay(ms) {
-      return new Promise((resolve3) => {
-        setTimeout(resolve3, ms).unref();
+      return new Promise((resolve2) => {
+        setTimeout(resolve2, ms).unref();
       });
     }
     module2.exports = {
@@ -23644,7 +23644,7 @@ var require_utilities = __commonJS({
       return void 0;
     }
     async function PromptForSecretInput(prompt) {
-      return new Promise((resolve3) => {
+      return new Promise((resolve2) => {
         const rl = readline.createInterface({
           input: process.stdin,
           output: process.stdout,
@@ -23656,12 +23656,12 @@ var require_utilities = __commonJS({
           process.stdout.write(`${prompt + "*".repeat(input.length)}
 `);
           rl.close();
-          resolve3(input);
+          resolve2(input);
         });
       });
     }
     async function PromptYesNo(prompt, defaultYes) {
-      return new Promise((resolve3) => {
+      return new Promise((resolve2) => {
         const rl = readline.createInterface({
           input: process.stdin,
           output: process.stdout
@@ -23671,10 +23671,10 @@ var require_utilities = __commonJS({
           rl.close();
           const a = input.trim().toLowerCase();
           if (a.length === 0) {
-            resolve3(defaultYes);
+            resolve2(defaultYes);
             return;
           }
-          resolve3(a === "y" || a === "yes");
+          resolve2(a === "y" || a === "yes");
         });
       });
     }
@@ -23730,7 +23730,7 @@ var require_utilities = __commonJS({
         fs6.accessSync(command, fs6.constants.R_OK | fs6.constants.X_OK);
       }
       try {
-        exitCode = await new Promise((resolve3, reject) => {
+        exitCode = await new Promise((resolve2, reject) => {
           const spawnEnv = options.env !== void 0 && Object.keys(options.env).length > 0 ? { ...process.env, ...options.env } : void 0;
           const child = (0, child_process_1.spawn)(command, args, {
             shell: false,
@@ -23802,7 +23802,7 @@ var require_utilities = __commonJS({
                 logger.error(`Error while flushing output: ${error2}`);
               }
             }
-            resolve3(code === null ? 0 : code);
+            resolve2(code === null ? 0 : code);
           });
         });
       } finally {
@@ -23870,7 +23870,7 @@ ${output}` : "";
       return RetryTransient(`GET ${url}`, () => httpsGetTextOnce(url));
     }
     function httpsGetTextOnce(url) {
-      return new Promise((resolve3, reject) => {
+      return new Promise((resolve2, reject) => {
         const request = https.get(url, { timeout: DOWNLOAD_IDLE_TIMEOUT_MS }, (response) => {
           if (response.statusCode !== 200) {
             reject(new Error(`GET ${url} failed: HTTP ${response.statusCode}`));
@@ -23887,7 +23887,7 @@ ${output}` : "";
             }
             chunks.push(c);
           });
-          response.on("end", () => resolve3(Buffer.concat(chunks).toString("utf8").trim()));
+          response.on("end", () => resolve2(Buffer.concat(chunks).toString("utf8").trim()));
         });
         request.on("timeout", () => request.destroy(new Error(`GET ${url} timed out`)));
         request.on("error", reject);
@@ -23939,7 +23939,7 @@ ${output}` : "";
       const attempts = Math.max(1, options.attempts ?? 4);
       const baseDelay = options.baseDelayMs ?? 1e3;
       const maxDelay = options.maxDelayMs ?? 15e3;
-      const sleep = options.sleep ?? ((ms) => new Promise((resolve3) => setTimeout(resolve3, ms)));
+      const sleep = options.sleep ?? ((ms) => new Promise((resolve2) => setTimeout(resolve2, ms)));
       for (let attempt = 1; ; attempt++) {
         try {
           return await operation();
@@ -23959,11 +23959,11 @@ ${output}` : "";
     async function Sha256FileHex(filePath) {
       const hash = crypto2.createHash("sha256");
       const stream = fs6.createReadStream(filePath);
-      return new Promise((resolve3, reject) => {
+      return new Promise((resolve2, reject) => {
         stream.on("data", (chunk) => {
           hash.update(chunk);
         });
-        stream.on("end", () => resolve3(hash.digest("hex")));
+        stream.on("end", () => resolve2(hash.digest("hex")));
         stream.on("error", reject);
       });
     }
@@ -23976,7 +23976,7 @@ ${output}` : "";
     async function downloadOnce(url, downloadPath, options) {
       let currentUrl = url;
       let redirects = 0;
-      await new Promise((resolve3, reject) => {
+      await new Promise((resolve2, reject) => {
         const get = () => {
           const request = https.get(currentUrl, { timeout: DOWNLOAD_IDLE_TIMEOUT_MS }, (response) => {
             const location = response.headers.location;
@@ -24006,7 +24006,7 @@ ${output}` : "";
             file.once("error", fail);
             response.pipe(file);
             file.on("finish", () => {
-              file.close(() => resolve3());
+              file.close(() => resolve2());
             });
           });
           request.on("timeout", () => request.destroy(new Error(`GET ${url} timed out`)));
@@ -24049,9 +24049,9 @@ ${output}` : "";
     async function HashFileHex(filePath, algorithm) {
       const hash = crypto2.createHash(algorithm);
       const stream = fs6.createReadStream(filePath);
-      return new Promise((resolve3, reject) => {
+      return new Promise((resolve2, reject) => {
         stream.on("data", (chunk) => hash.update(chunk));
-        stream.on("end", () => resolve3(hash.digest("hex")));
+        stream.on("end", () => resolve2(hash.digest("hex")));
         stream.on("error", reject);
       });
     }
@@ -24129,7 +24129,7 @@ ${error2}`);
       return procInfo;
     }
     async function Delay(ms) {
-      return new Promise((resolve3) => setTimeout(resolve3, ms));
+      return new Promise((resolve2) => setTimeout(resolve2, ms));
     }
     async function WaitForFileToBeUnlocked(filePath, timeout = 3e4) {
       const pollInterval = 100;
@@ -24415,7 +24415,7 @@ ${normalizedCandidates.map((candidate) => `  > ${candidate}`).join("\n")}`);
         throw new Error("Android SDK installation requires elevated (administrator) privileges. Please rerun as Administrator.");
       }
       try {
-        exitCode = await new Promise(async (resolve3, reject) => {
+        exitCode = await new Promise(async (resolve2, reject) => {
           let cmdEnv = { ...process.env };
           cmdEnv.JAVA_HOME = javaPath;
           cmdEnv.JDK_HOME = javaPath;
@@ -24458,7 +24458,7 @@ ${normalizedCandidates.map((candidate) => `  > ${candidate}`).join("\n")}`);
           });
           child.on("close", (code) => {
             removeListeners();
-            resolve3(code === null ? 0 : code);
+            resolve2(code === null ? 0 : code);
           });
         });
       } finally {
@@ -27085,7 +27085,7 @@ ${error2}`);
           this.logger.debug(commandStr);
         }
         try {
-          return await new Promise((resolve3, reject) => {
+          return await new Promise((resolve2, reject) => {
             let stdout = "";
             let stderr = "";
             let timedOut = false;
@@ -27153,7 +27153,7 @@ ${error2}`);
               flushLines();
               const exitCode = timedOut ? 14 : code ?? 1;
               this.logger.debug(`unity exited with code ${exitCode}`);
-              resolve3({ exitCode, stdout: redact(stdout), stderr: redact(stderr) });
+              resolve2({ exitCode, stdout: redact(stdout), stderr: redact(stderr) });
             });
           });
         } finally {
@@ -27664,10 +27664,10 @@ var require_license_client = __commonJS({
         }
         const user = os6.userInfo().username;
         for (const args of [["-n", "mkdir", "-p", directory], ["-n", "chown", user, directory], ["-n", "chmod", "755", directory]]) {
-          const exitCode = await new Promise((resolve3) => {
+          const exitCode = await new Promise((resolve2) => {
             const child = (0, child_process_1.spawn)("sudo", args, { stdio: "ignore" });
-            child.on("error", () => resolve3(1));
-            child.on("close", (code) => resolve3(code ?? 1));
+            child.on("error", () => resolve2(1));
+            child.on("close", (code) => resolve2(code ?? 1));
           });
           if (exitCode !== 0) {
             logging_1.Logger.instance.warn(`Could not prepare ${directory} (sudo ${args.slice(1).join(" ")} exited with code ${exitCode}). Activation may wait for an administrator password.`);
@@ -27994,10 +27994,10 @@ ${patchedFiles.map((file) => `  > ${file}`).join("\n")}`);
             const isBundle = fs6.existsSync(path4.join(patchedDirectory, "Contents", "MacOS"));
             const targets = isBundle ? [patchedDirectory] : patchedFiles;
             for (const target of targets) {
-              await new Promise((resolve3, reject) => {
+              await new Promise((resolve2, reject) => {
                 const child = (0, child_process_1.spawn)("codesign", ["--force", "--deep", "--sign", "-", target], { stdio: "ignore" });
                 child.on("error", reject);
-                child.on("close", (code) => code === 0 ? resolve3() : reject(new Error(`codesign failed with exit code ${code}`)));
+                child.on("close", (code) => code === 0 ? resolve2() : reject(new Error(`codesign failed with exit code ${code}`)));
               });
             }
           }
@@ -28038,7 +28038,7 @@ ${patchedFiles.map((file) => `  > ${file}`).join("\n")}`);
         const logOffset = await this.getClientLogSize();
         await fs6.promises.access(this.licenseClientPath, fs6.constants.R_OK | fs6.constants.X_OK);
         try {
-          exitCode = await new Promise((resolve3, reject) => {
+          exitCode = await new Promise((resolve2, reject) => {
             fs6.accessSync(this.licenseClientPath, fs6.constants.R_OK | fs6.constants.X_OK);
             const startedAt = Date.now();
             const child = (0, child_process_1.spawn)(this.licenseClientPath, args, {
@@ -28082,7 +28082,7 @@ ${patchedFiles.map((file) => `  > ${file}`).join("\n")}`);
               settled = true;
               removeListeners();
               killedBy = signal;
-              resolve3(timedOut ? -1 : code === null ? signal ? -2 : 0 : code);
+              resolve2(timedOut ? -1 : code === null ? signal ? -2 : 0 : code);
             };
             child.on("close", settle);
             child.on("exit", (code, signal) => {
@@ -28233,7 +28233,7 @@ ${lines.join("\n")}`);
             }
           }
           await this.exec(["--showContext"], true);
-          await new Promise((resolve3) => setTimeout(resolve3, pollIntervalMs));
+          await new Promise((resolve2) => setTimeout(resolve2, pollIntervalMs));
         }
         throw new Error(`Timed out waiting for floating license server configuration. Check '${logPath}' for details.`);
       }
@@ -29220,7 +29220,7 @@ var require_serverSentEvents_gen = __commonJS({
     exports2.createSseClient = void 0;
     var createSseClient = ({ onRequest, onSseError, onSseEvent, responseTransformer, responseValidator, sseDefaultRetryDelay, sseMaxRetryAttempts, sseMaxRetryDelay, sseSleepFn, url, ...options }) => {
       let lastEventId;
-      const sleep = sseSleepFn ?? ((ms) => new Promise((resolve3) => setTimeout(resolve3, ms)));
+      const sleep = sseSleepFn ?? ((ms) => new Promise((resolve2) => setTimeout(resolve2, ms)));
       const createStream = async function* () {
         let retryDelay = sseDefaultRetryDelay ?? 3e3;
         let attempt = 0;
@@ -32497,7 +32497,7 @@ ${stacktrace}`;
           logger.warn(`Error while tailing log file: ${error2}`);
         }
       }
-      const tailPromise = new Promise((resolve3, reject) => {
+      const tailPromise = new Promise((resolve2, reject) => {
         (async () => {
           try {
             while (!logEnded) {
@@ -32518,7 +32518,7 @@ ${stacktrace}`;
               }
             }
             await flushTelemetryLog();
-            resolve3();
+            resolve2();
           } catch (error2) {
             await flushTelemetryLog();
             reject(error2);
@@ -32862,7 +32862,7 @@ Launching the editor directly instead.`);
           procInfo = { pid: unityProcess.pid, ppid: process.pid, name: this.editorPath };
           (0, process_tracker_1.TrackOwnedProcess)(unityProcess, runStartedAt);
           this.logger.debug(`Unity process started with pid: ${procInfo.pid}`);
-          exitCode = await new Promise((resolve3, reject) => {
+          exitCode = await new Promise((resolve2, reject) => {
             let settled = false;
             const settle = (code) => {
               if (settled) {
@@ -32870,7 +32870,7 @@ Launching the editor directly instead.`);
               }
               settled = true;
               logTail?.stopLogTail();
-              resolve3(code === null ? 1 : code);
+              resolve2(code === null ? 1 : code);
             };
             unityProcess.on("close", settle);
             unityProcess.on("exit", (code) => {
@@ -33316,14 +33316,14 @@ var require_editor_uninstall = __commonJS({
     var unity_installer_1 = require_unity_installer();
     exports2.DefaultEditorUninstallDeps = {
       platform: process.platform,
-      run: (command, args) => new Promise((resolve3, reject) => {
+      run: (command, args) => new Promise((resolve2, reject) => {
         const child = (0, child_process_1.spawn)(command, args, { shell: false, stdio: "inherit", windowsHide: true });
         child.once("error", reject);
-        child.once("close", (code) => resolve3(code ?? 1));
+        child.once("close", (code) => resolve2(code ?? 1));
       }),
       exists: (target) => fs6.existsSync(target),
       remove: (target) => fs6.promises.rm(target, { recursive: true, force: true, maxRetries: 5, retryDelay: 1e3 }),
-      delay: (ms) => new Promise((resolve3) => setTimeout(resolve3, ms)),
+      delay: (ms) => new Promise((resolve2) => setTimeout(resolve2, ms)),
       isRoot: () => typeof process.getuid === "function" && process.getuid() === 0
     };
     function IsEditorNotFound(output) {
@@ -34480,14 +34480,14 @@ ${result.stderr}`));
         await (0, utilities_1.DownloadFile)(url, installerPath, await this.getDownloadOptions(url));
         this.logger.info(`Running ${path4.basename(url)}...`);
         try {
-          const exitCode = await new Promise((resolve3, reject) => {
+          const exitCode = await new Promise((resolve2, reject) => {
             const child = (0, child_process_1.spawn)(installerPath, ["/S", `/D=${installDir}`], {
               shell: false,
               stdio: "ignore",
               windowsVerbatimArguments: true
             });
             child.on("error", reject);
-            child.on("close", (code) => resolve3(code ?? 1));
+            child.on("close", (code) => resolve2(code ?? 1));
           });
           if (exitCode !== 0) {
             throw new Error(`${path4.basename(url)} failed with exit code ${exitCode}`);
@@ -35354,11 +35354,11 @@ var import_os = require("os");
 var import_fs = require("fs");
 var __awaiter = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve3) {
-      resolve3(value);
+    return value instanceof P ? value : new P(function(resolve2) {
+      resolve2(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve3, reject) {
+  return new (P || (P = Promise))(function(resolve2, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -35374,7 +35374,7 @@ var __awaiter = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve3(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve2(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -35718,22 +35718,24 @@ var CHUNK_SIZE = 64 * 1024;
 var CHUNK_OVERLAP = 64;
 function GetEditorLogFolders() {
   try {
-    return new Set(fs3.readdirSync(os5.tmpdir()).filter((name) => name.startsWith("unity-hub-cli-create-")));
+    const temp = fs3.realpathSync.native(os5.tmpdir());
+    return fs3.readdirSync(temp).filter((name) => name.startsWith("unity-hub-cli-create-")).map((name) => path.join(temp, name));
   } catch {
     return void 0;
   }
 }
 function PrintEditorLog(output, earlierFolders) {
-  const logPath = output.match(/See log: ([^\r\n]+[\\/]unity-hub-cli-create-[\w-]+[\\/]Editor\.log)/)?.[1];
-  if (!logPath || !earlierFolders || earlierFolders.has(path.basename(path.dirname(logPath))) || !isInTemp(logPath)) {
-    return false;
+  const folder = earlierFolders && GetEditorLogFolders()?.find((f) => !earlierFolders.includes(f) && output.includes(path.basename(f)));
+  if (!folder) {
+    return void 0;
   }
+  const logPath = path.join(folder, "Editor.log");
   let log;
   try {
     log = readLog(logPath);
   } catch (error2) {
     warning(`Could not read the Unity editor log at ${logPath}: ${error2 instanceof Error ? error2.message : String(error2)}`);
-    return false;
+    return void 0;
   }
   const token = (0, import_crypto.randomUUID)();
   startGroup(`Unity editor log, last ${log.tail.length} of ${log.total} lines: ${logPath}`);
@@ -35741,13 +35743,13 @@ function PrintEditorLog(output, earlierFolders) {
   info(log.tail.join("\n"));
   info(`::${token}::`);
   endGroup();
-  return log.licenseExhausted;
+  return log.marker;
 }
 function readLog(logPath) {
   const tail = [];
   let tailLength = 0;
   let total = 0;
-  let licenseExhausted = false;
+  let marker = void 0;
   const addLine = (text) => {
     const line = (0, import_unity_cli.SanitizeLogText)(cutLine(text));
     total++;
@@ -35768,7 +35770,9 @@ function readLog(logPath) {
     while ((count = fs3.readSync(file, chunk, 0, Math.min(CHUNK_SIZE, remaining), null)) > 0) {
       remaining -= count;
       const text = decoder.write(chunk.subarray(0, count));
-      licenseExhausted ||= (0, import_failure_markers.ClassifyFailure)(overlap + text) === import_failure_markers.LICENSE_EXHAUSTED_MARKER;
+      if ((0, import_failure_markers.ClassifyFailure)(overlap + text) === import_failure_markers.LICENSE_EXHAUSTED_MARKER) {
+        marker = import_failure_markers.LICENSE_EXHAUSTED_MARKER;
+      }
       overlap = (overlap + text).slice(-CHUNK_OVERLAP);
       const lines = (pending + text).split("\n");
       pending = lines.pop().slice(0, MAX_LINE_LENGTH + 1);
@@ -35780,12 +35784,7 @@ function readLog(logPath) {
   } finally {
     fs3.closeSync(file);
   }
-  return { tail, total, licenseExhausted };
-}
-function isInTemp(logPath) {
-  const normalize = (dir) => process.platform === "win32" ? path.resolve(dir).toLowerCase() : path.resolve(dir);
-  const parent = normalize(path.dirname(path.dirname(logPath)));
-  return parent === normalize(os5.tmpdir()) || parent === normalize(fs3.realpathSync.native(os5.tmpdir()));
+  return { tail, total, marker };
 }
 function verifyLog(file, logPath) {
   const opened = fs3.fstatSync(file, { bigint: true });
@@ -35872,6 +35871,12 @@ function GetBundledTemplateId(templatePath) {
 }
 
 // src/index.ts
+var CreateProjectError = class extends Error {
+  constructor(message, marker) {
+    super(message);
+    this.marker = marker;
+  }
+};
 async function main() {
   try {
     if (!process.env.UNITY_EDITOR_PATH) {
@@ -35892,7 +35897,7 @@ async function main() {
     setOutput("project-path", projectPath);
   } catch (error2) {
     const message = error2 instanceof Error ? error2.message : String(error2);
-    const marker = (0, import_failure_markers2.ClassifyFailure)(message);
+    const marker = (error2 instanceof CreateProjectError ? error2.marker : void 0) ?? (0, import_failure_markers2.ClassifyFailure)(message);
     if (marker) {
       notice(`Retryable failure: ${message}`, { title: marker });
     }
@@ -35938,9 +35943,9 @@ async function createProject(unityEditor, projectDirectory, projectName, project
   if (result.exitCode !== 0) {
     const output = `${result.stdout}
 ${result.stderr}`.trim();
-    const licenseExhausted = PrintEditorLog(output, earlierLogFolders);
-    throw new Error(`unity ${args.join(" ")} failed with exit code ${result.exitCode}
-${output}${licenseExhausted ? "\nThe editor log names no free seats" : ""}`);
+    const marker = PrintEditorLog(output, earlierLogFolders);
+    throw new CreateProjectError(`unity ${args.join(" ")} failed with exit code ${result.exitCode}
+${output}`, marker);
   }
   if (!fs5.existsSync(path3.join(projectPath, "ProjectSettings", "ProjectVersion.txt"))) {
     throw new Error(`The Unity CLI did not create a project at ${projectPath}`);
