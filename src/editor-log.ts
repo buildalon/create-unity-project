@@ -35,9 +35,9 @@ export function GetEditorLogFolders(): Set<string> | undefined {
  * @returns Whether the log names an exhausted license seat.
  */
 export function PrintEditorLog(output: string, earlierFolders: Set<string> | undefined): boolean {
-    const [, logPath, folder] = output.match(/See log: ([^\r\n]+[\\/](unity-hub-cli-create-[\w-]+)[\\/]Editor\.log)/) ?? [];
+    const logPath = output.match(/See log: ([^\r\n]+[\\/]unity-hub-cli-create-[\w-]+[\\/]Editor\.log)/)?.[1];
 
-    if (!logPath || !folder || !earlierFolders || earlierFolders.has(folder)) {
+    if (!logPath || !earlierFolders || earlierFolders.has(path.basename(path.dirname(logPath))) || !isInTemp(logPath)) {
         return false;
     }
 
@@ -85,14 +85,16 @@ function readLog(logPath: string) {
     const file = fs.openSync(logPath, fs.constants.O_RDONLY | (fs.constants.O_NONBLOCK ?? 0));
 
     try {
-        verifyLog(file, logPath);
+        // the size at the start, so an editor that still writes to the log can't keep this going
+        let remaining = verifyLog(file, logPath);
         const decoder = new StringDecoder('utf8');
         const chunk = Buffer.alloc(CHUNK_SIZE);
         let overlap = '';
         let pending = '';
         let count: number;
 
-        while ((count = fs.readSync(file, chunk, 0, CHUNK_SIZE, null)) > 0) {
+        while ((count = fs.readSync(file, chunk, 0, Math.min(CHUNK_SIZE, remaining), null)) > 0) {
+            remaining -= count;
             const text = decoder.write(chunk.subarray(0, count));
             licenseExhausted ||= ClassifyFailure(overlap + text) === LICENSE_EXHAUSTED_MARKER;
             overlap = (overlap + text).slice(-CHUNK_OVERLAP);
@@ -113,30 +115,38 @@ function readLog(logPath: string) {
 }
 
 /**
- * Make sure an opened log is a regular file in a log folder of this user in the temp directory, and that no link led to
- * it: the path comes from command output, and the log is printed to a workflow log anyone may read.
+ * Whether a path names a file in a folder directly in the temp directory, without touching the path.
+ * @param logPath The path of the log.
+ */
+function isInTemp(logPath: string): boolean {
+    const normalize = (dir: string) => process.platform === 'win32' ? path.resolve(dir).toLowerCase() : path.resolve(dir);
+    const parent = normalize(path.dirname(path.dirname(logPath)));
+    // the Unity CLI can print the temp directory with its links resolved, as on macOS
+    return parent === normalize(os.tmpdir()) || parent === normalize(fs.realpathSync.native(os.tmpdir()));
+}
+
+/**
+ * Make sure an opened log is a regular file in a folder of this user, and that no link led to it: the path comes from
+ * command output, and the log is printed to a workflow log anyone may read.
  * @param file The opened log.
  * @param logPath The path it was opened with.
+ * @returns The size of the log.
  */
-function verifyLog(file: number, logPath: string): void {
-    const folder = path.dirname(logPath);
+function verifyLog(file: number, logPath: string): number {
     const opened = fs.fstatSync(file, { bigint: true });
     const named = fs.lstatSync(logPath, { bigint: true });
-    const folderStats = fs.lstatSync(folder);
+    const folder = fs.lstatSync(path.dirname(logPath));
 
-    if (!opened.isFile() || !named.isFile() || opened.ino !== named.ino || opened.dev !== named.dev) {
-        throw new Error('it is not a regular file');
+    if (!opened.isFile() || opened.nlink !== BigInt(1) || !named.isFile() || opened.ino !== named.ino || opened.dev !== named.dev) {
+        throw new Error('it is not a regular file with a single name');
     }
 
-    if (!folderStats.isDirectory() || (process.getuid && folderStats.uid !== process.getuid())) {
+    if (!folder.isDirectory() || (process.getuid && folder.uid !== process.getuid())) {
         throw new Error('its folder is not a directory of this user');
     }
 
-    if (fs.realpathSync.native(path.dirname(folder)) !== fs.realpathSync.native(os.tmpdir())) {
-        throw new Error('it is not in the temp directory');
-    }
+    return Number(opened.size);
 }
-
 /**
  * Cut a line that is too long at a space, so no part of a token is left that is too short to be redacted.
  * @param line The line.
