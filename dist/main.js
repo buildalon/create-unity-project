@@ -1067,14 +1067,14 @@ var require_util = __commonJS({
         }
         const port = url.port != null ? url.port : url.protocol === "https:" ? 443 : 80;
         let origin = url.origin != null ? url.origin : `${url.protocol || ""}//${url.hostname || ""}:${port}`;
-        let path4 = url.path != null ? url.path : `${url.pathname || ""}${url.search || ""}`;
+        let path3 = url.path != null ? url.path : `${url.pathname || ""}${url.search || ""}`;
         if (origin[origin.length - 1] === "/") {
           origin = origin.slice(0, origin.length - 1);
         }
-        if (path4 && path4[0] !== "/") {
-          path4 = `/${path4}`;
+        if (path3 && path3[0] !== "/") {
+          path3 = `/${path3}`;
         }
-        return new URL(`${origin}${path4}`);
+        return new URL(`${origin}${path3}`);
       }
       if (!isHttpOrHttpsPrefixed(url.origin || url.protocol)) {
         throw new InvalidArgumentError("Invalid URL protocol: the URL must start with `http:` or `https:`.");
@@ -1525,39 +1525,39 @@ var require_diagnostics = __commonJS({
       });
       diagnosticsChannel.channel("undici:client:sendHeaders").subscribe((evt) => {
         const {
-          request: { method, path: path4, origin }
+          request: { method, path: path3, origin }
         } = evt;
-        debuglog("sending request to %s %s/%s", method, origin, path4);
+        debuglog("sending request to %s %s/%s", method, origin, path3);
       });
       diagnosticsChannel.channel("undici:request:headers").subscribe((evt) => {
         const {
-          request: { method, path: path4, origin },
+          request: { method, path: path3, origin },
           response: { statusCode }
         } = evt;
         debuglog(
           "received response to %s %s/%s - HTTP %d",
           method,
           origin,
-          path4,
+          path3,
           statusCode
         );
       });
       diagnosticsChannel.channel("undici:request:trailers").subscribe((evt) => {
         const {
-          request: { method, path: path4, origin }
+          request: { method, path: path3, origin }
         } = evt;
-        debuglog("trailers received from %s %s/%s", method, origin, path4);
+        debuglog("trailers received from %s %s/%s", method, origin, path3);
       });
       diagnosticsChannel.channel("undici:request:error").subscribe((evt) => {
         const {
-          request: { method, path: path4, origin },
+          request: { method, path: path3, origin },
           error: error2
         } = evt;
         debuglog(
           "request to %s %s/%s errored - %s",
           method,
           origin,
-          path4,
+          path3,
           error2.message
         );
       });
@@ -1606,9 +1606,9 @@ var require_diagnostics = __commonJS({
         });
         diagnosticsChannel.channel("undici:client:sendHeaders").subscribe((evt) => {
           const {
-            request: { method, path: path4, origin }
+            request: { method, path: path3, origin }
           } = evt;
-          debuglog("sending request to %s %s/%s", method, origin, path4);
+          debuglog("sending request to %s %s/%s", method, origin, path3);
         });
       }
       diagnosticsChannel.channel("undici:websocket:open").subscribe((evt) => {
@@ -1671,7 +1671,7 @@ var require_request = __commonJS({
     var kHandler = /* @__PURE__ */ Symbol("handler");
     var Request2 = class {
       constructor(origin, {
-        path: path4,
+        path: path3,
         method,
         body,
         headers,
@@ -1686,11 +1686,11 @@ var require_request = __commonJS({
         expectContinue,
         servername
       }, handler) {
-        if (typeof path4 !== "string") {
+        if (typeof path3 !== "string") {
           throw new InvalidArgumentError("path must be a string");
-        } else if (path4[0] !== "/" && !(path4.startsWith("http://") || path4.startsWith("https://")) && method !== "CONNECT") {
+        } else if (path3[0] !== "/" && !(path3.startsWith("http://") || path3.startsWith("https://")) && method !== "CONNECT") {
           throw new InvalidArgumentError("path must be an absolute URL or start with a slash");
-        } else if (invalidPathRegex.test(path4)) {
+        } else if (invalidPathRegex.test(path3)) {
           throw new InvalidArgumentError("invalid request path");
         }
         if (typeof method !== "string") {
@@ -1756,7 +1756,7 @@ var require_request = __commonJS({
         this.completed = false;
         this.aborted = false;
         this.upgrade = upgrade || null;
-        this.path = query ? buildURL(path4, query) : path4;
+        this.path = query ? buildURL(path3, query) : path3;
         this.origin = origin;
         this.idempotent = idempotent == null ? method === "HEAD" || method === "GET" : idempotent;
         this.blocking = blocking == null ? false : blocking;
@@ -5778,7 +5778,7 @@ var require_client_h1 = __commonJS({
       kResume,
       kHTTPContext
     } = require_symbols();
-    var constants4 = require_constants2();
+    var constants3 = require_constants2();
     var EMPTY_BUF = Buffer.alloc(0);
     var FastBuffer = Buffer[Symbol.species];
     var addListener = util.addListener;
@@ -5853,7 +5853,7 @@ var require_client_h1 = __commonJS({
       constructor(client, socket, { exports: exports3 }) {
         assert(Number.isFinite(client[kMaxHeadersSize]) && client[kMaxHeadersSize] > 0);
         this.llhttp = exports3;
-        this.ptr = this.llhttp.llhttp_alloc(constants4.TYPE.RESPONSE);
+        this.ptr = this.llhttp.llhttp_alloc(constants3.TYPE.RESPONSE);
         this.client = client;
         this.socket = socket;
         this.timeout = null;
@@ -5948,11 +5948,11 @@ var require_client_h1 = __commonJS({
             currentBufferRef = null;
           }
           const offset = llhttp.llhttp_get_error_pos(this.ptr) - currentBufferPtr;
-          if (ret !== constants4.ERROR.OK) {
+          if (ret !== constants3.ERROR.OK) {
             const body = data.subarray(offset);
-            if (ret === constants4.ERROR.PAUSED_UPGRADE) {
+            if (ret === constants3.ERROR.PAUSED_UPGRADE) {
               this.onUpgrade(body);
-            } else if (ret === constants4.ERROR.PAUSED) {
+            } else if (ret === constants3.ERROR.PAUSED) {
               this.paused = true;
               socket.unshift(body);
             } else {
@@ -5987,10 +5987,10 @@ var require_client_h1 = __commonJS({
         } finally {
           currentParser = null;
         }
-        if (ret === constants4.ERROR.OK) {
+        if (ret === constants3.ERROR.OK) {
           return null;
         }
-        if (ret === constants4.ERROR.PAUSED || ret === constants4.ERROR.PAUSED_UPGRADE) {
+        if (ret === constants3.ERROR.PAUSED || ret === constants3.ERROR.PAUSED_UPGRADE) {
           this.paused = true;
           return null;
         }
@@ -6007,7 +6007,7 @@ var require_client_h1 = __commonJS({
           const len = new Uint8Array(llhttp.memory.buffer, ptr).indexOf(0);
           message = "Response does not match the HTTP/1.1 protocol (" + Buffer.from(llhttp.memory.buffer, ptr, len).toString() + ")";
         }
-        return new HTTPParserError(message, constants4.ERROR[ret], data);
+        return new HTTPParserError(message, constants3.ERROR[ret], data);
       }
       destroy() {
         assert(this.ptr != null);
@@ -6187,7 +6187,7 @@ var require_client_h1 = __commonJS({
           socket[kBlocking] = false;
           client[kResume]();
         }
-        return pause ? constants4.ERROR.PAUSED : 0;
+        return pause ? constants3.ERROR.PAUSED : 0;
       }
       onBody(buf) {
         const { client, socket, statusCode, maxResponseSize } = this;
@@ -6209,7 +6209,7 @@ var require_client_h1 = __commonJS({
         }
         this.bytesRead += buf.length;
         if (request.onData(buf) === false) {
-          return constants4.ERROR.PAUSED;
+          return constants3.ERROR.PAUSED;
         }
       }
       onMessageComplete() {
@@ -6245,13 +6245,13 @@ var require_client_h1 = __commonJS({
         if (socket[kWriting]) {
           assert(client[kRunning] === 0);
           util.destroy(socket, new InformationalError("reset"));
-          return constants4.ERROR.PAUSED;
+          return constants3.ERROR.PAUSED;
         } else if (!shouldKeepAlive) {
           util.destroy(socket, new InformationalError("reset"));
-          return constants4.ERROR.PAUSED;
+          return constants3.ERROR.PAUSED;
         } else if (socket[kReset] && client[kRunning] === 0) {
           util.destroy(socket, new InformationalError("reset"));
-          return constants4.ERROR.PAUSED;
+          return constants3.ERROR.PAUSED;
         } else if (client[kPipelining] == null || client[kPipelining] === 1) {
           setImmediate(() => client[kResume]());
         } else {
@@ -6461,7 +6461,7 @@ var require_client_h1 = __commonJS({
       return method !== "GET" && method !== "HEAD" && method !== "OPTIONS" && method !== "TRACE" && method !== "CONNECT";
     }
     function writeH1(client, request) {
-      const { method, path: path4, host, upgrade, blocking, reset } = request;
+      const { method, path: path3, host, upgrade, blocking, reset } = request;
       let { body, headers, contentLength } = request;
       const expectsPayload = method === "PUT" || method === "POST" || method === "PATCH" || method === "QUERY" || method === "PROPFIND" || method === "PROPPATCH";
       if (util.isFormDataLike(body)) {
@@ -6542,7 +6542,7 @@ var require_client_h1 = __commonJS({
       if (blocking) {
         socket[kBlocking] = true;
       }
-      let header = `${method} ${path4} HTTP/1.1\r
+      let header = `${method} ${path3} HTTP/1.1\r
 `;
       if (typeof host === "string") {
         header += `host: ${host}\r
@@ -7071,7 +7071,7 @@ var require_client_h2 = __commonJS({
     }
     function writeH2(client, request) {
       const session = client[kHTTP2Session];
-      const { method, path: path4, host, upgrade, expectContinue, signal, headers: reqHeaders } = request;
+      const { method, path: path3, host, upgrade, expectContinue, signal, headers: reqHeaders } = request;
       let { body } = request;
       if (upgrade) {
         util.errorRequest(client, request, new Error("Upgrade not supported for H2"));
@@ -7168,7 +7168,7 @@ var require_client_h2 = __commonJS({
         });
         return true;
       }
-      headers[HTTP2_HEADER_PATH] = path4;
+      headers[HTTP2_HEADER_PATH] = path3;
       headers[HTTP2_HEADER_SCHEME] = "https";
       const expectsPayload = method === "PUT" || method === "POST" || method === "PATCH";
       if (body && typeof body.read === "function") {
@@ -7521,10 +7521,10 @@ var require_redirect_handler = __commonJS({
           return this.handler.onHeaders(statusCode, headers, resume, statusText);
         }
         const { origin, pathname, search } = util.parseURL(new URL(this.location, this.opts.origin && new URL(this.opts.path, this.opts.origin)));
-        const path4 = search ? `${pathname}${search}` : pathname;
+        const path3 = search ? `${pathname}${search}` : pathname;
         const crossOrigin = !this.opts.origin || new URL(this.opts.origin).origin !== origin;
         this.opts.headers = cleanRequestHeaders(this.opts.headers, statusCode === 303, crossOrigin);
-        this.opts.path = path4;
+        this.opts.path = path3;
         if (crossOrigin && this.opts.servername != null) {
           this.opts.servername = null;
         }
@@ -8766,10 +8766,10 @@ var require_proxy_agent = __commonJS({
         };
         const {
           origin,
-          path: path4 = "/",
+          path: path3 = "/",
           headers = {}
         } = opts;
-        opts.path = origin + path4;
+        opts.path = origin + path3;
         if (!("host" in headers) && !("Host" in headers)) {
           const { host } = new URL2(origin);
           headers.host = host;
@@ -10751,20 +10751,20 @@ var require_mock_utils = __commonJS({
       }
       return true;
     }
-    function safeUrl(path4) {
-      if (typeof path4 !== "string") {
-        return path4;
+    function safeUrl(path3) {
+      if (typeof path3 !== "string") {
+        return path3;
       }
-      const pathSegments = path4.split("?");
+      const pathSegments = path3.split("?");
       if (pathSegments.length !== 2) {
-        return path4;
+        return path3;
       }
       const qp = new URLSearchParams(pathSegments.pop());
       qp.sort();
       return [...pathSegments, qp.toString()].join("?");
     }
-    function matchKey(mockDispatch2, { path: path4, method, body, headers }) {
-      const pathMatch = matchValue(mockDispatch2.path, path4);
+    function matchKey(mockDispatch2, { path: path3, method, body, headers }) {
+      const pathMatch = matchValue(mockDispatch2.path, path3);
       const methodMatch = matchValue(mockDispatch2.method, method);
       const bodyMatch = typeof mockDispatch2.body !== "undefined" ? matchValue(mockDispatch2.body, body) : true;
       const headersMatch = matchHeaders(mockDispatch2, headers);
@@ -10786,7 +10786,7 @@ var require_mock_utils = __commonJS({
     function getMockDispatch(mockDispatches, key) {
       const basePath = key.query ? buildURL(key.path, key.query) : key.path;
       const resolvedPath = typeof basePath === "string" ? safeUrl(basePath) : basePath;
-      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path: path4 }) => matchValue(safeUrl(path4), resolvedPath));
+      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path: path3 }) => matchValue(safeUrl(path3), resolvedPath));
       if (matchedMockDispatches.length === 0) {
         throw new MockNotMatchedError(`Mock dispatch not matched for path '${resolvedPath}'`);
       }
@@ -10824,9 +10824,9 @@ var require_mock_utils = __commonJS({
       }
     }
     function buildKey(opts) {
-      const { path: path4, method, body, headers, query } = opts;
+      const { path: path3, method, body, headers, query } = opts;
       return {
-        path: path4,
+        path: path3,
         method,
         body,
         headers,
@@ -11289,10 +11289,10 @@ var require_pending_interceptors_formatter = __commonJS({
       }
       format(pendingInterceptors) {
         const withPrettyHeaders = pendingInterceptors.map(
-          ({ method, path: path4, data: { statusCode }, persist, times, timesInvoked, origin }) => ({
+          ({ method, path: path3, data: { statusCode }, persist, times, timesInvoked, origin }) => ({
             Method: method,
             Origin: origin,
-            Path: path4,
+            Path: path3,
             "Status code": statusCode,
             Persistent: persist ? PERSISTENT : NOT_PERSISTENT,
             Invocations: timesInvoked,
@@ -14982,7 +14982,7 @@ var require_util4 = __commonJS({
     var { getEncoding } = require_encoding();
     var { serializeAMimeType, parseMIMEType } = require_data_url();
     var { types } = require("node:util");
-    var { StringDecoder: StringDecoder2 } = require("string_decoder");
+    var { StringDecoder } = require("string_decoder");
     var { btoa: btoa2 } = require("node:buffer");
     var staticPropertyDescriptors = {
       enumerable: true,
@@ -15073,7 +15073,7 @@ var require_util4 = __commonJS({
             dataURL += serializeAMimeType(parsed);
           }
           dataURL += ";base64,";
-          const decoder = new StringDecoder2("latin1");
+          const decoder = new StringDecoder("latin1");
           for (const chunk of bytes) {
             dataURL += btoa2(decoder.write(chunk));
           }
@@ -15102,7 +15102,7 @@ var require_util4 = __commonJS({
         }
         case "BinaryString": {
           let binaryString = "";
-          const decoder = new StringDecoder2("latin1");
+          const decoder = new StringDecoder("latin1");
           for (const chunk of bytes) {
             binaryString += decoder.write(chunk);
           }
@@ -16180,9 +16180,9 @@ var require_util6 = __commonJS({
         }
       }
     }
-    function validateCookiePath(path4) {
-      for (let i = 0; i < path4.length; ++i) {
-        const code = path4.charCodeAt(i);
+    function validateCookiePath(path3) {
+      for (let i = 0; i < path3.length; ++i) {
+        const code = path3.charCodeAt(i);
         if (code < 32 || // exclude CTLs (0-31)
         code > 126 || // exclude DEL and non-ascii
         code === 59) {
@@ -19114,11 +19114,11 @@ var require_undici = __commonJS({
           if (typeof opts.path !== "string") {
             throw new InvalidArgumentError("invalid opts.path");
           }
-          let path4 = opts.path;
+          let path3 = opts.path;
           if (!opts.path.startsWith("/")) {
-            path4 = `/${path4}`;
+            path3 = `/${path3}`;
           }
-          url = new URL(util.parseOrigin(url).origin + path4);
+          url = new URL(util.parseOrigin(url).origin + path3);
         } else {
           if (!opts) {
             opts = typeof url === "object" ? url : {};
@@ -19466,7 +19466,7 @@ var require_github_actions_ci = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.GitHubActionsLoggerProvider = exports2.GitHubAnnotationLevel = void 0;
     exports2.isUnityCliWorkflowSummaryEnabled = isUnityCliWorkflowSummaryEnabled;
-    var fs6 = __importStar(require("fs"));
+    var fs5 = __importStar(require("fs"));
     var GitHubAnnotationLevel;
     (function(GitHubAnnotationLevel2) {
       GitHubAnnotationLevel2["Notice"] = "notice";
@@ -19544,21 +19544,21 @@ var require_github_actions_ci = __commonJS({
       setEnvironmentVariable(name, value) {
         const githubEnv = process.env.GITHUB_ENV;
         if (githubEnv && !/[\r\n]/.test(`${name}${value}`)) {
-          fs6.appendFileSync(githubEnv, `${name}=${value}
+          fs5.appendFileSync(githubEnv, `${name}=${value}
 `, { encoding: "utf8" });
         }
       }
       setOutput(name, value) {
         const githubOutput = process.env.GITHUB_OUTPUT;
         if (githubOutput && !/[\r\n]/.test(`${name}${value}`)) {
-          fs6.appendFileSync(githubOutput, `${name}=${value}
+          fs5.appendFileSync(githubOutput, `${name}=${value}
 `, { encoding: "utf8" });
         }
       }
       addPath(directory) {
         const githubPath = process.env.GITHUB_PATH;
         if (githubPath && !/[\r\n]/.test(directory)) {
-          fs6.appendFileSync(githubPath, `${directory}
+          fs5.appendFileSync(githubPath, `${directory}
 `, { encoding: "utf8" });
         }
       }
@@ -19567,7 +19567,7 @@ var require_github_actions_ci = __commonJS({
         if (!githubSummary) {
           return;
         }
-        fs6.appendFileSync(githubSummary, summary2, { encoding: "utf8" });
+        fs5.appendFileSync(githubSummary, summary2, { encoding: "utf8" });
       }
       getMarkdownByteLimit(target) {
         if (target === "workflow-summary" && isUnityCliWorkflowSummaryEnabled()) {
@@ -19685,7 +19685,7 @@ var require_logging = __commonJS({
     exports2.buildUnitTestJobSummaryMarkdown = buildUnitTestJobSummaryMarkdown;
     exports2.truncateStringToUtf8ByteLength = truncateStringToUtf8ByteLength;
     exports2.stripSummaryNoiseFromLogMessage = stripSummaryNoiseFromLogMessage;
-    var path4 = __importStar(require("path"));
+    var path3 = __importStar(require("path"));
     var utp_1 = require_utp();
     var utp_benign_1 = require_utp_benign();
     var github_actions_ci_1 = require_github_actions_ci();
@@ -20352,9 +20352,9 @@ ${line}`;
        * @param directory The directory to add.
        */
       CI_addPath(directory) {
-        const entries = (process.env.PATH ?? "").split(path4.delimiter);
+        const entries = (process.env.PATH ?? "").split(path3.delimiter);
         if (!entries.includes(directory)) {
-          process.env.PATH = [directory, ...entries].filter(Boolean).join(path4.delimiter);
+          process.env.PATH = [directory, ...entries].filter(Boolean).join(path3.delimiter);
         }
         this._provider.addPath(directory);
       }
@@ -23601,7 +23601,7 @@ var require_utilities = __commonJS({
     exports2.Sha256FileHex = Sha256FileHex;
     exports2.DownloadFile = DownloadFile;
     exports2.HashFileHex = HashFileHex;
-    exports2.SanitizeLogText = SanitizeLogText2;
+    exports2.SanitizeLogText = SanitizeLogText;
     exports2.DeleteDirectory = DeleteDirectory;
     exports2.ReadFileContents = ReadFileContents;
     exports2.GetTempDir = GetTempDir;
@@ -23614,9 +23614,9 @@ var require_utilities = __commonJS({
     exports2.isProcessElevated = isProcessElevated;
     exports2.tryParseJson = tryParseJson;
     var crypto2 = __importStar(require("crypto"));
-    var os6 = __importStar(require("os"));
-    var fs6 = __importStar(require("fs"));
-    var path4 = __importStar(require("path"));
+    var os5 = __importStar(require("os"));
+    var fs5 = __importStar(require("fs"));
+    var path3 = __importStar(require("path"));
     var https = __importStar(require("https"));
     var readline = __importStar(require("readline"));
     var glob_1 = require_index_min();
@@ -23624,20 +23624,20 @@ var require_utilities = __commonJS({
     var logging_1 = require_logging();
     var logger = logging_1.Logger.instance;
     async function ResolveGlobToPath(globs) {
-      const globPath = path4.join(...globs).split(path4.sep).join("/");
+      const globPath = path3.join(...globs).split(path3.sep).join("/");
       const paths = await (0, glob_1.glob)(globPath);
-      for (const path5 of paths) {
-        await fs6.promises.access(path5, fs6.constants.R_OK);
-        return path5;
+      for (const path4 of paths) {
+        await fs5.promises.access(path4, fs5.constants.R_OK);
+        return path4;
       }
-      throw new Error(`No accessible file found for glob pattern: ${path4.normalize(globPath)}`);
+      throw new Error(`No accessible file found for glob pattern: ${path3.normalize(globPath)}`);
     }
     async function ResolvePathCandidates(globsList) {
       for (const globPath of globsList) {
         try {
           return await ResolveGlobToPath(globPath);
         } catch (error2) {
-          const joinedPath = path4.join(...globPath);
+          const joinedPath = path3.join(...globPath);
           logger.debug(`Failed to resolve sdkmanager using glob: ${joinedPath}`);
         }
       }
@@ -23726,8 +23726,8 @@ var require_utilities = __commonJS({
           logger.startGroup(commandStr);
         }
       }
-      if (command.includes(path4.sep)) {
-        fs6.accessSync(command, fs6.constants.R_OK | fs6.constants.X_OK);
+      if (command.includes(path3.sep)) {
+        fs5.accessSync(command, fs5.constants.R_OK | fs5.constants.X_OK);
       }
       try {
         exitCode = await new Promise((resolve2, reject) => {
@@ -23820,9 +23820,9 @@ ${output}` : "";
       return output;
     }
     function assertResolvedPathUnderRoot(candidate, root, label) {
-      const resolved = path4.resolve(candidate);
-      const resolvedRoot = path4.resolve(root);
-      const prefix = resolvedRoot.endsWith(path4.sep) ? resolvedRoot : `${resolvedRoot}${path4.sep}`;
+      const resolved = path3.resolve(candidate);
+      const resolvedRoot = path3.resolve(root);
+      const prefix = resolvedRoot.endsWith(path3.sep) ? resolvedRoot : `${resolvedRoot}${path3.sep}`;
       if (resolved !== resolvedRoot && !resolved.startsWith(prefix)) {
         throw new Error(`${label}: path is outside permitted root (${root}): ${candidate}`);
       }
@@ -23830,15 +23830,15 @@ ${output}` : "";
     async function extractZipNative(zipPath, destDir, pathTrust, execOptions) {
       assertResolvedPathUnderRoot(zipPath, pathTrust.zipUnder, "extractZipNative zipPath");
       assertResolvedPathUnderRoot(destDir, pathTrust.destUnder, "extractZipNative destDir");
-      await fs6.promises.mkdir(destDir, { recursive: true });
+      await fs5.promises.mkdir(destDir, { recursive: true });
       const silent = execOptions?.silent ?? true;
       const show = execOptions?.showCommand ?? false;
       if (process.platform === "win32") {
         const scriptBody = 'param([Parameter(Mandatory=$true)][string]$ZipPath,[Parameter(Mandatory=$true)][string]$DestPath)\n$ErrorActionPreference = "Stop"\nExpand-Archive -LiteralPath $ZipPath -DestinationPath $DestPath -Force\n';
-        const tmpDir = await fs6.promises.mkdtemp(path4.join(GetTempDir(), "unity-cli-expand-zip-"));
-        const scriptPath = path4.join(tmpDir, "Expand-Archive.ps1");
+        const tmpDir = await fs5.promises.mkdtemp(path3.join(GetTempDir(), "unity-cli-expand-zip-"));
+        const scriptPath = path3.join(tmpDir, "Expand-Archive.ps1");
         try {
-          await fs6.promises.writeFile(scriptPath, scriptBody, "utf8");
+          await fs5.promises.writeFile(scriptPath, scriptBody, "utf8");
           await Exec("powershell.exe", [
             "-NoProfile",
             "-NonInteractive",
@@ -23851,7 +23851,7 @@ ${output}` : "";
             showCommand: show
           });
         } finally {
-          await fs6.promises.rm(tmpDir, { recursive: true, force: true }).catch(() => void 0);
+          await fs5.promises.rm(tmpDir, { recursive: true, force: true }).catch(() => void 0);
         }
       } else {
         await Exec("unzip", [
@@ -23958,7 +23958,7 @@ ${output}` : "";
     var MAX_TEXT_RESPONSE_BYTES = 10 * 1024 * 1024;
     async function Sha256FileHex(filePath) {
       const hash = crypto2.createHash("sha256");
-      const stream = fs6.createReadStream(filePath);
+      const stream = fs5.createReadStream(filePath);
       return new Promise((resolve2, reject) => {
         stream.on("data", (chunk) => {
           hash.update(chunk);
@@ -23969,7 +23969,7 @@ ${output}` : "";
     }
     async function DownloadFile(url, downloadPath, options = {}) {
       logger.ci(`Downloading from ${url} to ${downloadPath}...`);
-      await fs6.promises.mkdir(path4.dirname(downloadPath), { recursive: true });
+      await fs5.promises.mkdir(path3.dirname(downloadPath), { recursive: true });
       await RetryTransient(`Download of ${url}`, () => downloadOnce(url, downloadPath, options));
       await verifyDownload(url, downloadPath, options);
     }
@@ -23996,10 +23996,10 @@ ${output}` : "";
               reject(new Error(`GET ${url} failed: HTTP ${response.statusCode}`));
               return;
             }
-            const file = fs6.createWriteStream(downloadPath, { mode: options.executable ? 493 : 420 });
+            const file = fs5.createWriteStream(downloadPath, { mode: options.executable ? 493 : 420 });
             const fail = (err) => {
               file.destroy();
-              void fs6.promises.unlink(downloadPath).catch(() => void 0);
+              void fs5.promises.unlink(downloadPath).catch(() => void 0);
               reject(err);
             };
             response.once("error", fail);
@@ -24011,20 +24011,20 @@ ${output}` : "";
           });
           request.on("timeout", () => request.destroy(new Error(`GET ${url} timed out`)));
           request.on("error", (error2) => {
-            void fs6.promises.unlink(downloadPath).catch(() => void 0);
+            void fs5.promises.unlink(downloadPath).catch(() => void 0);
             reject(error2);
           });
         };
         get();
       });
       await new Promise((r) => setTimeout(r, 100));
-      await fs6.promises.access(downloadPath, fs6.constants.R_OK);
+      await fs5.promises.access(downloadPath, fs5.constants.R_OK);
     }
     async function verifyDownload(url, downloadPath, options) {
       if (options.sha256) {
         const actual = await Sha256FileHex(downloadPath);
         if (actual.toLowerCase() !== options.sha256.toLowerCase()) {
-          await fs6.promises.rm(downloadPath, { force: true });
+          await fs5.promises.rm(downloadPath, { force: true });
           throw new Error(`SHA-256 mismatch for ${url}: expected ${options.sha256}, got ${actual}`);
         }
       }
@@ -24033,7 +24033,7 @@ ${output}` : "";
         const algorithm = options.integrity.slice(0, separator).toLowerCase();
         const encoded = options.integrity.slice(separator + 1);
         if (separator <= 0 || !["md5", "sha1", "sha256", "sha384", "sha512"].includes(algorithm)) {
-          await fs6.promises.rm(downloadPath, { force: true });
+          await fs5.promises.rm(downloadPath, { force: true });
           throw new Error(`Unsupported integrity value for ${url}: ${options.integrity}`);
         }
         const decoded = Buffer.from(encoded, "base64");
@@ -24041,21 +24041,21 @@ ${output}` : "";
         const expected = /^[0-9a-f]+$/i.test(asText) ? asText.toLowerCase() : decoded.toString("hex");
         const actual = await HashFileHex(downloadPath, algorithm);
         if (actual !== expected) {
-          await fs6.promises.rm(downloadPath, { force: true });
+          await fs5.promises.rm(downloadPath, { force: true });
           throw new Error(`${algorithm.toUpperCase()} mismatch for ${url}: expected ${expected}, got ${actual}`);
         }
       }
     }
     async function HashFileHex(filePath, algorithm) {
       const hash = crypto2.createHash(algorithm);
-      const stream = fs6.createReadStream(filePath);
+      const stream = fs5.createReadStream(filePath);
       return new Promise((resolve2, reject) => {
         stream.on("data", (chunk) => hash.update(chunk));
         stream.on("end", () => resolve2(hash.digest("hex")));
         stream.on("error", reject);
       });
     }
-    function SanitizeLogText2(text, secrets = []) {
+    function SanitizeLogText(text, secrets = []) {
       return redactSensitiveLiterals(text, secrets).split(/([\s"'<>=,;()[\]]+)/).map((part) => {
         const at = part.indexOf("@");
         const isEmail = at > 0 && part.lastIndexOf(".") > at + 1;
@@ -24064,10 +24064,10 @@ ${output}` : "";
       }).join("");
     }
     async function DeleteDirectory(targetPath) {
-      if (targetPath && targetPath.length > 0 && fs6.existsSync(targetPath)) {
+      if (targetPath && targetPath.length > 0 && fs5.existsSync(targetPath)) {
         logger.debug(`Attempting to delete directory: ${targetPath}...`);
         try {
-          await fs6.promises.rm(targetPath, { recursive: true, force: true, maxRetries: 2, retryDelay: 100 });
+          await fs5.promises.rm(targetPath, { recursive: true, force: true, maxRetries: 2, retryDelay: 100 });
         } catch (error2) {
           logger.warn(`Failed to delete directory: ${targetPath}
 ${error2}`);
@@ -24075,7 +24075,7 @@ ${error2}`);
       }
     }
     async function ReadFileContents(filePath) {
-      const fileHandle = await fs6.promises.open(filePath, "r");
+      const fileHandle = await fs5.promises.open(filePath, "r");
       try {
         const projectSettingsContent = await fileHandle.readFile("utf8");
         return projectSettingsContent;
@@ -24093,7 +24093,7 @@ ${error2}`);
       } else if (process.env["TMP"]) {
         return process.env["TMP"];
       }
-      return os6.tmpdir();
+      return os5.tmpdir();
     }
     function GetArgumentValueAsString(value, args) {
       const index = args.indexOf(value);
@@ -24105,11 +24105,11 @@ ${error2}`);
     async function ReadPidFile(pidFilePath) {
       let procInfo;
       try {
-        if (!fs6.existsSync(pidFilePath)) {
+        if (!fs5.existsSync(pidFilePath)) {
           logger.debug(`PID file does not exist: ${pidFilePath}`);
           return procInfo;
         }
-        const fileHandle = await fs6.promises.open(pidFilePath, "r");
+        const fileHandle = await fs5.promises.open(pidFilePath, "r");
         try {
           const pid = parseInt(await fileHandle.readFile("utf8"));
           if (isNaN(pid)) {
@@ -24122,7 +24122,7 @@ ${error2}`);
 ${error2}`);
         } finally {
           await fileHandle.close();
-          await fs6.promises.unlink(pidFilePath);
+          await fs5.promises.unlink(pidFilePath);
         }
       } catch (error2) {
       }
@@ -24135,7 +24135,7 @@ ${error2}`);
       const pollInterval = 100;
       const deadline = Date.now() + timeout;
       while (Date.now() < deadline) {
-        if (await TestFileAccess(filePath, fs6.constants.O_RDWR)) {
+        if (await TestFileAccess(filePath, fs5.constants.O_RDWR)) {
           return;
         }
         await Delay(pollInterval);
@@ -24144,13 +24144,13 @@ ${error2}`);
     }
     async function TestFileAccess(filePath, flags) {
       try {
-        await fs6.promises.access(filePath, fs6.constants.F_OK);
+        await fs5.promises.access(filePath, fs5.constants.F_OK);
       } catch (error2) {
         return false;
       }
       let fh;
       try {
-        fh = await fs6.promises.open(filePath, flags);
+        fh = await fs5.promises.open(filePath, flags);
         return true;
       } catch (error2) {
         const code = error2 && error2.code ? error2.code : null;
@@ -24522,8 +24522,8 @@ var require_process_tracker = __commonJS({
     exports2.FindOwnedProcesses = FindOwnedProcesses;
     exports2.IsExecutableNamed = IsExecutableNamed;
     exports2.IsPathUnder = IsPathUnder;
-    var fs6 = __importStar(require("fs"));
-    var path4 = __importStar(require("path"));
+    var fs5 = __importStar(require("fs"));
+    var path3 = __importStar(require("path"));
     var logging_1 = require_logging();
     var utilities_1 = require_utilities();
     var logger = logging_1.Logger.instance;
@@ -24531,11 +24531,11 @@ var require_process_tracker = __commonJS({
       return { detached: process.platform !== "win32" };
     }
     function stateFilePath() {
-      return path4.join((0, utilities_1.GetTempDir)(), "unity-cli-owned-processes.json");
+      return path3.join((0, utilities_1.GetTempDir)(), "unity-cli-owned-processes.json");
     }
     function ReadOwnedRoots() {
       try {
-        const roots = JSON.parse(fs6.readFileSync(stateFilePath(), "utf-8"));
+        const roots = JSON.parse(fs5.readFileSync(stateFilePath(), "utf-8"));
         return Array.isArray(roots) ? roots.filter((root) => Number.isInteger(root?.pid) && Number.isFinite(root?.startedAt)) : [];
       } catch {
         return [];
@@ -24548,7 +24548,7 @@ var require_process_tracker = __commonJS({
       try {
         const roots = ReadOwnedRoots().filter((root) => root.pid !== child.pid);
         roots.push({ pid: child.pid, startedAt });
-        fs6.writeFileSync(stateFilePath(), JSON.stringify(roots), { encoding: "utf-8", mode: 384 });
+        fs5.writeFileSync(stateFilePath(), JSON.stringify(roots), { encoding: "utf-8", mode: 384 });
       } catch (error2) {
         logger.debug(`Failed to record process ${child.pid}: ${error2}`);
       }
@@ -24640,16 +24640,16 @@ var require_process_tracker = __commonJS({
     function IsExecutableNamed(proc, name) {
       const target = name.toLowerCase();
       const executable = (proc.executablePath ?? proc.commandLine.split(" ")[0] ?? proc.name).toLowerCase();
-      return path4.basename(executable).replace(/\.exe$/, "") === target || proc.name.toLowerCase().replace(/\.exe$/, "") === target;
+      return path3.basename(executable).replace(/\.exe$/, "") === target || proc.name.toLowerCase().replace(/\.exe$/, "") === target;
     }
     function IsPathUnder(candidate, directory) {
       const normalize = (value) => {
-        const resolved = path4.resolve(value);
+        const resolved = path3.resolve(value);
         return process.platform === "win32" || process.platform === "darwin" ? resolved.toLowerCase() : resolved;
       };
       const root = normalize(directory);
       const target = normalize(candidate);
-      return target === root || target.startsWith(root.endsWith(path4.sep) ? root : root + path4.sep);
+      return target === root || target.startsWith(root.endsWith(path3.sep) ? root : root + path3.sep);
     }
   }
 });
@@ -25532,10 +25532,10 @@ var require_truncate = __commonJS({
   "node_modules/semver/functions/truncate.js"(exports2, module2) {
     "use strict";
     var parse = require_parse2();
-    var constants4 = require_constants6();
+    var constants3 = require_constants6();
     var SemVer = require_semver();
     var truncate = (version, truncation, options) => {
-      if (!constants4.RELEASE_TYPES.includes(truncation)) {
+      if (!constants3.RELEASE_TYPES.includes(truncation)) {
         return null;
       }
       const clonedVersion = cloneInputVersion(version, options);
@@ -26775,7 +26775,7 @@ var require_semver2 = __commonJS({
   "node_modules/semver/index.js"(exports2, module2) {
     "use strict";
     var internalRe = require_re();
-    var constants4 = require_constants6();
+    var constants3 = require_constants6();
     var SemVer = require_semver();
     var identifiers = require_identifiers();
     var parse = require_parse2();
@@ -26859,8 +26859,8 @@ var require_semver2 = __commonJS({
       re: internalRe.re,
       src: internalRe.src,
       tokens: internalRe.t,
-      SEMVER_SPEC_VERSION: constants4.SEMVER_SPEC_VERSION,
-      RELEASE_TYPES: constants4.RELEASE_TYPES,
+      SEMVER_SPEC_VERSION: constants3.SEMVER_SPEC_VERSION,
+      RELEASE_TYPES: constants3.RELEASE_TYPES,
       compareIdentifiers: identifiers.compareIdentifiers,
       rcompareIdentifiers: identifiers.rcompareIdentifiers
     };
@@ -26914,9 +26914,9 @@ var require_unity_cli = __commonJS({
     exports2.UnityCliEnvironment = UnityCliEnvironment;
     exports2.UnityCliExitPhrase = UnityCliExitPhrase;
     exports2.FindAbsolutePath = FindAbsolutePath2;
-    var fs6 = __importStar(require("fs"));
-    var os6 = __importStar(require("os"));
-    var path4 = __importStar(require("path"));
+    var fs5 = __importStar(require("fs"));
+    var os5 = __importStar(require("os"));
+    var path3 = __importStar(require("path"));
     var child_process_1 = require("child_process");
     var logging_1 = require_logging();
     var utilities_1 = require_utilities();
@@ -26991,13 +26991,13 @@ var require_unity_cli = __commonJS({
         }
         candidates.push(...findCachedExecutables());
         candidates.push(...defaultInstallLocations());
-        for (const dir of (process.env.PATH ?? "").split(path4.delimiter)) {
+        for (const dir of (process.env.PATH ?? "").split(path3.delimiter)) {
           if (dir && dir.length > 0) {
-            candidates.push(path4.join(dir, EXE_NAME));
+            candidates.push(path3.join(dir, EXE_NAME));
           }
         }
         for (const candidate of candidates) {
-          if (path4.basename(candidate).toLowerCase() !== EXE_NAME || !isExecutableFile(candidate)) {
+          if (path3.basename(candidate).toLowerCase() !== EXE_NAME || !isExecutableFile(candidate)) {
             continue;
           }
           try {
@@ -27037,8 +27037,8 @@ ${error2}`);
           throw new Error(`Invalid binary entry for ${platformKey} in the Unity CLI ${manifest.version} manifest`);
         }
         const cached = getToolCachePath(manifest.version);
-        const cachedExecutable = path4.join(cached, EXE_NAME);
-        if (isExecutableFile(cachedExecutable) && fs6.existsSync(`${cached}.complete`)) {
+        const cachedExecutable = path3.join(cached, EXE_NAME);
+        if (isExecutableFile(cachedExecutable) && fs5.existsSync(`${cached}.complete`)) {
           const cachedVersion = await getCliVersion(cachedExecutable);
           if (cachedVersion === manifest.version) {
             logging_1.Logger.instance.info(`Using cached Unity CLI ${cachedVersion}`);
@@ -27046,23 +27046,23 @@ ${error2}`);
           }
         }
         logging_1.Logger.instance.ci(`Installing Unity CLI ${manifest.version}...`);
-        const downloadPath = path4.join((0, utilities_1.GetTempDir)(), `${TOOL_NAME}-${Date.now()}`, binary.filename);
+        const downloadPath = path3.join((0, utilities_1.GetTempDir)(), `${TOOL_NAME}-${Date.now()}`, binary.filename);
         await (0, utilities_1.DownloadFile)(`${CDN_BASE}${manifest.version}/${binary.filename}`, downloadPath);
         try {
           const actualHash = await (0, utilities_1.Sha256FileHex)(downloadPath);
           if (actualHash.toLowerCase() !== binary.sha256.toLowerCase()) {
             throw new Error(`SHA-256 mismatch for ${binary.filename}: expected ${binary.sha256}, got ${actualHash}`);
           }
-          await fs6.promises.rm(cached, { recursive: true, force: true });
-          await fs6.promises.rm(`${cached}.complete`, { force: true });
-          await fs6.promises.mkdir(cached, { recursive: true });
-          await fs6.promises.copyFile(downloadPath, cachedExecutable);
+          await fs5.promises.rm(cached, { recursive: true, force: true });
+          await fs5.promises.rm(`${cached}.complete`, { force: true });
+          await fs5.promises.mkdir(cached, { recursive: true });
+          await fs5.promises.copyFile(downloadPath, cachedExecutable);
           if (process.platform !== "win32") {
-            await fs6.promises.chmod(cachedExecutable, 493);
+            await fs5.promises.chmod(cachedExecutable, 493);
           }
-          await fs6.promises.writeFile(`${cached}.complete`, "");
+          await fs5.promises.writeFile(`${cached}.complete`, "");
         } finally {
-          await fs6.promises.rm(path4.dirname(downloadPath), { recursive: true, force: true });
+          await fs5.promises.rm(path3.dirname(downloadPath), { recursive: true, force: true });
         }
         const installedVersion = await getCliVersion(cachedExecutable);
         if (requested !== "latest" && installedVersion !== requested) {
@@ -27242,7 +27242,7 @@ ${errors}`, exitCode);
        * @param installPath The directory to install editors to.
        */
       async SetInstallPath(installPath) {
-        await fs6.promises.mkdir(installPath, { recursive: true });
+        await fs5.promises.mkdir(installPath, { recursive: true });
         await this.Exec(["install-path", "--set", installPath]);
       }
       /**
@@ -27260,7 +27260,7 @@ ${errors}`, exitCode);
         const candidates = [];
         collectStrings(components, candidates);
         for (const candidate of candidates) {
-          if (!path4.isAbsolute(candidate) || !candidate.toLowerCase().includes("licensing")) {
+          if (!path3.isAbsolute(candidate) || !candidate.toLowerCase().includes("licensing")) {
             continue;
           }
           const resolved = resolveLicensingClient(candidate, executableName);
@@ -27275,7 +27275,7 @@ ${errors}`, exitCode);
     function FindAbsolutePath2(value) {
       const pathKeys = ["path", "editorPath", "installPath", "location", "directory", "value"];
       if (typeof value === "string") {
-        return path4.isAbsolute(value) ? value : void 0;
+        return path3.isAbsolute(value) ? value : void 0;
       }
       if (Array.isArray(value)) {
         for (const item of value) {
@@ -27340,23 +27340,23 @@ ${errors}`, exitCode);
       }
     }
     function resolveLicensingClient(candidate, executableName) {
-      if (!fs6.existsSync(candidate)) {
+      if (!fs5.existsSync(candidate)) {
         return void 0;
       }
-      if (fs6.statSync(candidate).isFile()) {
-        return path4.basename(candidate) === executableName ? candidate : void 0;
+      if (fs5.statSync(candidate).isFile()) {
+        return path3.basename(candidate) === executableName ? candidate : void 0;
       }
       const queue = [candidate];
       for (let depth = 0; depth < 4 && queue.length > 0; depth++) {
         const next = [];
         for (const dir of queue) {
-          const direct = path4.join(dir, executableName);
+          const direct = path3.join(dir, executableName);
           if (isExecutableFile(direct)) {
             return direct;
           }
-          for (const entry of fs6.readdirSync(dir, { withFileTypes: true })) {
+          for (const entry of fs5.readdirSync(dir, { withFileTypes: true })) {
             if (entry.isDirectory()) {
-              next.push(path4.join(dir, entry.name));
+              next.push(path3.join(dir, entry.name));
             }
           }
         }
@@ -27409,17 +27409,17 @@ ${errors}`, exitCode);
       return normalized;
     }
     function getToolCacheRoot() {
-      return process.env.RUNNER_TOOL_CACHE || path4.join(os6.homedir(), ".unity-cli", "tools");
+      return process.env.RUNNER_TOOL_CACHE || path3.join(os5.homedir(), ".unity-cli", "tools");
     }
     function getToolCachePath(version) {
-      return path4.join(getToolCacheRoot(), TOOL_NAME, version, os6.arch());
+      return path3.join(getToolCacheRoot(), TOOL_NAME, version, os5.arch());
     }
     function findCachedExecutables() {
-      const toolDir = path4.join(getToolCacheRoot(), TOOL_NAME);
-      if (!fs6.existsSync(toolDir)) {
+      const toolDir = path3.join(getToolCacheRoot(), TOOL_NAME);
+      if (!fs5.existsSync(toolDir)) {
         return [];
       }
-      return fs6.readdirSync(toolDir).filter((version) => (0, semver_1.valid)(version) !== null && fs6.existsSync(path4.join(toolDir, version, `${os6.arch()}.complete`))).sort((a, b) => (0, semver_1.compare)(b, a)).map((version) => path4.join(toolDir, version, os6.arch(), EXE_NAME));
+      return fs5.readdirSync(toolDir).filter((version) => (0, semver_1.valid)(version) !== null && fs5.existsSync(path3.join(toolDir, version, `${os5.arch()}.complete`))).sort((a, b) => (0, semver_1.compare)(b, a)).map((version) => path3.join(toolDir, version, os5.arch(), EXE_NAME));
     }
     async function findNewestCachedCli() {
       for (const candidate of findCachedExecutables()) {
@@ -27436,19 +27436,19 @@ ${errors}`, exitCode);
     }
     function defaultInstallLocations() {
       if (process.platform === "win32") {
-        return [path4.join(process.env.LOCALAPPDATA || path4.join(os6.homedir(), "AppData", "Local"), "Unity", "bin", EXE_NAME)];
+        return [path3.join(process.env.LOCALAPPDATA || path3.join(os5.homedir(), "AppData", "Local"), "Unity", "bin", EXE_NAME)];
       }
       return [
-        path4.join(os6.homedir(), ".local", "bin", EXE_NAME),
-        path4.join(os6.homedir(), ".unity", "bin", EXE_NAME)
+        path3.join(os5.homedir(), ".local", "bin", EXE_NAME),
+        path3.join(os5.homedir(), ".unity", "bin", EXE_NAME)
       ];
     }
     function isExecutableFile(filePath) {
       try {
-        if (!fs6.statSync(filePath).isFile()) {
+        if (!fs5.statSync(filePath).isFile()) {
           return false;
         }
-        fs6.accessSync(filePath, fs6.constants.X_OK);
+        fs5.accessSync(filePath, fs5.constants.X_OK);
         return true;
       } catch {
         return false;
@@ -27474,7 +27474,7 @@ ${errors}`, exitCode);
       process.env.UNITY_CLI_VERSION = cli.version;
       logging_1.Logger.instance.CI_setEnvironmentVariable("UNITY_CLI_PATH", cli.executable);
       logging_1.Logger.instance.CI_setEnvironmentVariable("UNITY_CLI_VERSION", cli.version);
-      logging_1.Logger.instance.CI_addPath(path4.dirname(cli.executable));
+      logging_1.Logger.instance.CI_addPath(path3.dirname(cli.executable));
       return cli;
     }
   }
@@ -27530,9 +27530,9 @@ var require_license_client = __commonJS({
     exports2.ReturnLicense = ReturnLicense;
     exports2.PrintLicenseContext = PrintLicenseContext;
     exports2.GetLicenseFilePath = GetLicenseFilePath;
-    var os6 = __importStar(require("os"));
-    var fs6 = __importStar(require("fs"));
-    var path4 = __importStar(require("path"));
+    var os5 = __importStar(require("os"));
+    var fs5 = __importStar(require("fs"));
+    var path3 = __importStar(require("path"));
     var child_process_1 = require("child_process");
     var logging_1 = require_logging();
     var unity_cli_1 = require_unity_cli();
@@ -27589,7 +27589,7 @@ var require_license_client = __commonJS({
           const candidates = _LicensingClient.externalModulesDirectories().map((directory) => [directory, "**", licensingClientExecutable]);
           const editorPath = process.env.UNITY_EDITOR_PATH;
           if (editorPath && editorPath.length > 0) {
-            candidates.push([path4.dirname(editorPath), "**", "Licensing", "Client", licensingClientExecutable]);
+            candidates.push([path3.dirname(editorPath), "**", "Licensing", "Client", licensingClientExecutable]);
           }
           licenseClientPath = await (0, utilities_1.ResolvePathCandidates)(candidates);
         }
@@ -27598,7 +27598,7 @@ var require_license_client = __commonJS({
         }
         await _LicensingClient.ensureMacLicenseDirectory();
         this.licenseClientPath = licenseClientPath;
-        await fs6.promises.access(this.licenseClientPath, fs6.constants.X_OK);
+        await fs5.promises.access(this.licenseClientPath, fs5.constants.X_OK);
         this.logger.debug(`Using Unity Licensing Client at ${this.licenseClientPath}`);
         return this.licenseClientPath;
       }
@@ -27612,33 +27612,33 @@ var require_license_client = __commonJS({
         const hubVersion = "3.12.0";
         const arch2 = process.arch === "arm64" ? "arm64" : "x64";
         const cacheDirectory = await _LicensingClient.privateDirectory(`hub-client-${hubVersion}-${arch2}`);
-        const findClient = async () => (await fs6.promises.readdir(cacheDirectory, { recursive: true })).map((entry) => path4.join(cacheDirectory, entry.toString())).find((entry) => path4.basename(entry) === "Unity.Licensing.Client" && fs6.statSync(entry).isFile());
-        if (fs6.existsSync(cacheDirectory)) {
+        const findClient = async () => (await fs5.promises.readdir(cacheDirectory, { recursive: true })).map((entry) => path3.join(cacheDirectory, entry.toString())).find((entry) => path3.basename(entry) === "Unity.Licensing.Client" && fs5.statSync(entry).isFile());
+        if (fs5.existsSync(cacheDirectory)) {
           const cached = await findClient();
           if (cached) {
             return cached;
           }
         }
-        const dmgPath = path4.join((0, utilities_1.GetTempDir)(), `UnityHubSetup-${hubVersion}-${arch2}.dmg`);
-        const mountPoint = path4.join((0, utilities_1.GetTempDir)(), `UnityHub-${hubVersion}-${arch2}`);
+        const dmgPath = path3.join((0, utilities_1.GetTempDir)(), `UnityHubSetup-${hubVersion}-${arch2}.dmg`);
+        const mountPoint = path3.join((0, utilities_1.GetTempDir)(), `UnityHub-${hubVersion}-${arch2}`);
         const dmgSha256 = {
           "x64": "1b5e9698b6353cb814618ea12c6ca014d50fc33efe086da6b67e5b442a77bb3e",
           "arm64": "0026d98a375d926090b144ca3d54e982612aa24a59404e004e333dc34c4b832a"
         };
         await (0, utilities_1.DownloadFile)(`https://public-cdn.cloud.unity3d.com/hub/${hubVersion}/UnityHubSetup-${arch2}.dmg`, dmgPath, { sha256: dmgSha256[arch2] });
-        await fs6.promises.mkdir(mountPoint, { recursive: true });
+        await fs5.promises.mkdir(mountPoint, { recursive: true });
         try {
           await (0, utilities_1.Exec)("hdiutil", ["attach", dmgPath, "-nobrowse", "-readonly", "-mountpoint", mountPoint], { silent: true, showCommand: true });
           try {
             const client = await (0, utilities_1.ResolveGlobToPath)([mountPoint, "**", "Unity.Licensing.Client"]);
             const sourceDirectory = _LicensingClient.clientRootDirectory(client);
-            await fs6.promises.rm(cacheDirectory, { recursive: true, force: true });
-            await fs6.promises.cp(sourceDirectory, cacheDirectory, { recursive: true, verbatimSymlinks: true });
+            await fs5.promises.rm(cacheDirectory, { recursive: true, force: true });
+            await fs5.promises.cp(sourceDirectory, cacheDirectory, { recursive: true, verbatimSymlinks: true });
           } finally {
             await (0, utilities_1.Exec)("hdiutil", ["detach", mountPoint, "-quiet"], { silent: true, showCommand: true });
           }
         } finally {
-          await fs6.promises.rm(dmgPath, { force: true });
+          await fs5.promises.rm(dmgPath, { force: true });
         }
         const extracted = await findClient();
         if (!extracted) {
@@ -27658,11 +27658,11 @@ var require_license_client = __commonJS({
         }
         const directory = "/Library/Application Support/Unity";
         try {
-          await fs6.promises.access(directory, fs6.constants.W_OK);
+          await fs5.promises.access(directory, fs5.constants.W_OK);
           return;
         } catch {
         }
-        const user = os6.userInfo().username;
+        const user = os5.userInfo().username;
         for (const args of [["-n", "mkdir", "-p", directory], ["-n", "chown", user, directory], ["-n", "chmod", "755", directory]]) {
           const exitCode = await new Promise((resolve2) => {
             const child = (0, child_process_1.spawn)("sudo", args, { stdio: "ignore" });
@@ -27681,20 +27681,20 @@ var require_license_client = __commonJS({
        * @param name The folder name.
        */
       static async privateDirectory(name) {
-        const root = path4.join(os6.homedir(), ".unity-cli", "licensing");
-        await fs6.promises.mkdir(root, { recursive: true, mode: 448 });
+        const root = path3.join(os5.homedir(), ".unity-cli", "licensing");
+        await fs5.promises.mkdir(root, { recursive: true, mode: 448 });
         if (process.platform !== "win32") {
-          await fs6.promises.chmod(root, 448);
+          await fs5.promises.chmod(root, 448);
         }
-        return path4.join(root, name);
+        return path3.join(root, name);
       }
       /**
        * The folder that holds the whole licensing client: the bundle root for a macOS bundle (…/Contents/MacOS/client), otherwise the executable's folder.
        */
       static clientRootDirectory(clientPath) {
-        const macOSDirectory = path4.dirname(clientPath);
-        if (path4.basename(macOSDirectory) === "MacOS" && path4.basename(path4.dirname(macOSDirectory)) === "Contents") {
-          return path4.dirname(path4.dirname(macOSDirectory));
+        const macOSDirectory = path3.dirname(clientPath);
+        if (path3.basename(macOSDirectory) === "MacOS" && path3.basename(path3.dirname(macOSDirectory)) === "Contents") {
+          return path3.dirname(path3.dirname(macOSDirectory));
         }
         return macOSDirectory;
       }
@@ -27703,14 +27703,14 @@ var require_license_client = __commonJS({
        */
       static async listBinaries(directory) {
         const results = [];
-        for (const entry of await fs6.promises.readdir(directory, { withFileTypes: true, recursive: true })) {
+        for (const entry of await fs5.promises.readdir(directory, { withFileTypes: true, recursive: true })) {
           if (!entry.isFile()) {
             continue;
           }
-          const extension = path4.extname(entry.name).toLowerCase();
+          const extension = path3.extname(entry.name).toLowerCase();
           const isClient = entry.name.startsWith("Unity.Licensing.") && ![".md", ".config", ".json", ".plist", ".xml", ".txt"].includes(extension);
           if (isClient || ["", ".exe", ".dll", ".dylib", ".so"].includes(extension)) {
-            results.push(path4.join(entry.parentPath, entry.name));
+            results.push(path3.join(entry.parentPath, entry.name));
           }
         }
         return results;
@@ -27721,14 +27721,14 @@ var require_license_client = __commonJS({
       static externalModulesDirectories() {
         switch (process.platform) {
           case "win32":
-            return [path4.join(process.env.APPDATA || path4.join(os6.homedir(), "AppData", "Roaming"), "UnityHub", "external-modules")];
+            return [path3.join(process.env.APPDATA || path3.join(os5.homedir(), "AppData", "Roaming"), "UnityHub", "external-modules")];
           case "darwin":
-            return [path4.join(os6.homedir(), "Library", "Application Support", "UnityHub", "external-modules")];
+            return [path3.join(os5.homedir(), "Library", "Application Support", "UnityHub", "external-modules")];
           default: {
-            const configHome = process.env.XDG_CONFIG_HOME || path4.join(os6.homedir(), ".config");
+            const configHome = process.env.XDG_CONFIG_HOME || path3.join(os5.homedir(), ".config");
             return [
-              path4.join(configHome, "UnityHub", "external-modules"),
-              path4.join(configHome, "unityhub", "external-modules")
+              path3.join(configHome, "UnityHub", "external-modules"),
+              path3.join(configHome, "unityhub", "external-modules")
             ];
           }
         }
@@ -27738,18 +27738,18 @@ var require_license_client = __commonJS({
         if (result) {
           return result;
         }
-        const platform2 = os6.platform();
+        const platform2 = os5.platform();
         switch (platform2) {
           case "win32": {
             const programData = process.env["PROGRAMDATA"] || "C:\\ProgramData";
-            return path4.join(programData, "Unity");
+            return path3.join(programData, "Unity");
           }
           case "darwin": {
             return "/Library/Application Support/Unity";
           }
           case "linux": {
-            const dataHome = process.env["XDG_DATA_HOME"] || path4.join(os6.homedir(), ".local", "share");
-            return path4.join(dataHome, "unity3d", "Unity");
+            const dataHome = process.env["XDG_DATA_HOME"] || path3.join(os5.homedir(), ".local", "share");
+            return path3.join(dataHome, "unity3d", "Unity");
           }
           default:
             throw new Error(`Failed to determine Unity common directory for platform: ${platform2}`);
@@ -27764,25 +27764,25 @@ var require_license_client = __commonJS({
         let servicesConfigDirectory;
         switch (process.platform) {
           case "win32":
-            servicesConfigDirectory = path4.join(process.env.PROGRAMDATA || "C:\\ProgramData", "Unity", "Config");
+            servicesConfigDirectory = path3.join(process.env.PROGRAMDATA || "C:\\ProgramData", "Unity", "Config");
             break;
           case "darwin":
-            servicesConfigDirectory = path4.join("/Library", "Application Support", "Unity", "config");
+            servicesConfigDirectory = path3.join("/Library", "Application Support", "Unity", "config");
             break;
           case "linux":
-            servicesConfigDirectory = path4.join("/usr", "share", "unity3d", "config");
+            servicesConfigDirectory = path3.join("/usr", "share", "unity3d", "config");
             break;
           default:
             throw new Error(`Unsupported platform: ${process.platform}`);
         }
-        if (!fs6.existsSync(servicesConfigDirectory)) {
-          fs6.mkdirSync(servicesConfigDirectory, { recursive: true });
+        if (!fs5.existsSync(servicesConfigDirectory)) {
+          fs5.mkdirSync(servicesConfigDirectory, { recursive: true });
         }
         if (process.platform !== "win32") {
-          fs6.chmodSync(servicesConfigDirectory, 493);
+          fs5.chmodSync(servicesConfigDirectory, 493);
         }
-        fs6.accessSync(servicesConfigDirectory, fs6.constants.R_OK | fs6.constants.W_OK);
-        return path4.join(servicesConfigDirectory, "services-config.json");
+        fs5.accessSync(servicesConfigDirectory, fs5.constants.R_OK | fs5.constants.W_OK);
+        return path3.join(servicesConfigDirectory, "services-config.json");
       }
       resolveServicesConfigContent(input) {
         const trimmedInput = input.trim();
@@ -27816,16 +27816,16 @@ var require_license_client = __commonJS({
        */
       async setupServicesConfig(configSource) {
         const servicesConfigPath = this.servicesConfigPath();
-        if (fs6.existsSync(configSource)) {
-          fs6.copyFileSync(configSource, servicesConfigPath);
+        if (fs5.existsSync(configSource)) {
+          fs5.copyFileSync(configSource, servicesConfigPath);
         } else {
           const configContent = this.resolveServicesConfigContent(configSource);
-          fs6.writeFileSync(servicesConfigPath, configContent, { encoding: "utf-8" });
+          fs5.writeFileSync(servicesConfigPath, configContent, { encoding: "utf-8" });
         }
         if (process.platform !== "win32") {
-          fs6.chmodSync(servicesConfigPath, 420);
+          fs5.chmodSync(servicesConfigPath, 420);
         }
-        fs6.accessSync(servicesConfigPath, fs6.constants.R_OK);
+        fs5.accessSync(servicesConfigPath, fs5.constants.R_OK);
         return servicesConfigPath;
       }
       /**
@@ -27836,11 +27836,11 @@ var require_license_client = __commonJS({
       static ClientLogPath() {
         switch (process.platform) {
           case "win32":
-            return path4.join(process.env.LOCALAPPDATA || "", "Unity", "Unity.Licensing.Client.log");
+            return path3.join(process.env.LOCALAPPDATA || "", "Unity", "Unity.Licensing.Client.log");
           case "darwin":
-            return path4.join(process.env.HOME || "", "Library", "Logs", "Unity", "Unity.Licensing.Client.log");
+            return path3.join(process.env.HOME || "", "Library", "Logs", "Unity", "Unity.Licensing.Client.log");
           case "linux":
-            return path4.join(process.env.HOME || "", ".config", "unity3d", "Unity", "Unity.Licensing.Client.log");
+            return path3.join(process.env.HOME || "", ".config", "unity3d", "Unity", "Unity.Licensing.Client.log");
           default:
             throw new Error(`Unsupported platform: ${process.platform}`);
         }
@@ -27853,11 +27853,11 @@ var require_license_client = __commonJS({
       static ClientAuditLogPath() {
         switch (process.platform) {
           case "win32":
-            return path4.join(process.env.LOCALAPPDATA || "", "Unity", "Unity.Entitlements.Audit.log");
+            return path3.join(process.env.LOCALAPPDATA || "", "Unity", "Unity.Entitlements.Audit.log");
           case "darwin":
-            return path4.join(process.env.HOME || "", "Library", "Logs", "Unity", "Unity.Entitlements.Audit.log");
+            return path3.join(process.env.HOME || "", "Library", "Logs", "Unity", "Unity.Entitlements.Audit.log");
           case "linux":
-            return path4.join(process.env.HOME || "", ".config", "unity3d", "Unity", "Unity.Entitlements.Audit.log");
+            return path3.join(process.env.HOME || "", ".config", "unity3d", "Unity", "Unity.Entitlements.Audit.log");
           default:
             throw new Error(`Unsupported platform: ${process.platform}`);
         }
@@ -27917,7 +27917,7 @@ var require_license_client = __commonJS({
         }
       }
       async patchBinary(src, dest, searchValue, replaceValue) {
-        const data = await fs6.promises.readFile(src);
+        const data = await fs5.promises.readFile(src);
         let modified = false;
         for (let i = 0; i <= data.length - searchValue.length; i++) {
           if (data.subarray(i, i + searchValue.length).equals(searchValue)) {
@@ -27929,7 +27929,7 @@ var require_license_client = __commonJS({
         if (!modified) {
           throw new Error("Could not find the search value");
         }
-        await fs6.promises.writeFile(dest, data);
+        await fs5.promises.writeFile(dest, data);
       }
       async patchLicenseVersion() {
         if (!this.licenseVersion) {
@@ -27949,16 +27949,16 @@ var require_license_client = __commonJS({
         }
         const clientRoot = _LicensingClient.clientRootDirectory(this.licenseClientPath);
         const patchedDirectory = await _LicensingClient.privateDirectory(`patched-client-${this.licenseVersion.replace(".", "_")}`);
-        const patchedClientPath = path4.join(patchedDirectory, path4.relative(clientRoot, this.licenseClientPath));
-        const sourceMarker = path4.join(patchedDirectory, ".source-sha256");
+        const patchedClientPath = path3.join(patchedDirectory, path3.relative(clientRoot, this.licenseClientPath));
+        const sourceMarker = path3.join(patchedDirectory, ".source-sha256");
         const sourceHash = await (0, utilities_1.Sha256FileHex)(this.licenseClientPath);
-        const isCurrent = (await fs6.promises.readFile(sourceMarker, "utf-8").catch(() => "")).trim() === sourceHash;
+        const isCurrent = (await fs5.promises.readFile(sourceMarker, "utf-8").catch(() => "")).trim() === sourceHash;
         if (isCurrent) {
           this.logger.debug("Unity Licensing Client was already patched from the same client, reusing");
         } else {
-          await fs6.promises.rm(patchedDirectory, { recursive: true, force: true });
-          await fs6.promises.mkdir(patchedDirectory, { recursive: true, mode: 448 });
-          await fs6.promises.cp(clientRoot, patchedDirectory, { recursive: true, verbatimSymlinks: true });
+          await fs5.promises.rm(patchedDirectory, { recursive: true, force: true });
+          await fs5.promises.mkdir(patchedDirectory, { recursive: true, mode: 448 });
+          await fs5.promises.cp(clientRoot, patchedDirectory, { recursive: true, verbatimSymlinks: true });
           const patchedFiles = [];
           const constantName = Buffer.concat([Buffer.from("k_UnityLicenseVersionCompatibility"), Buffer.from([6])]);
           const patterns = [
@@ -27982,16 +27982,16 @@ var require_license_client = __commonJS({
             }
           }
           if (patchedFiles.length === 0) {
-            const searched = (await _LicensingClient.listBinaries(patchedDirectory)).map((file) => path4.relative(patchedDirectory, file));
-            await fs6.promises.rm(patchedDirectory, { recursive: true, force: true });
+            const searched = (await _LicensingClient.listBinaries(patchedDirectory)).map((file) => path3.relative(patchedDirectory, file));
+            await fs5.promises.rm(patchedDirectory, { recursive: true, force: true });
             throw new Error(`Could not find the 6.x license version in any Unity Licensing Client binary under ${clientRoot}. Searched:
 ${searched.map((file) => `  > ${file}`).join("\n")}`);
           }
           this.logger.debug(`Patched the license version in:
 ${patchedFiles.map((file) => `  > ${file}`).join("\n")}`);
-          await fs6.promises.chmod(patchedClientPath, 493);
+          await fs5.promises.chmod(patchedClientPath, 493);
           if (process.platform === "darwin") {
-            const isBundle = fs6.existsSync(path4.join(patchedDirectory, "Contents", "MacOS"));
+            const isBundle = fs5.existsSync(path3.join(patchedDirectory, "Contents", "MacOS"));
             const targets = isBundle ? [patchedDirectory] : patchedFiles;
             for (const target of targets) {
               await new Promise((resolve2, reject) => {
@@ -28001,20 +28001,20 @@ ${patchedFiles.map((file) => `  > ${file}`).join("\n")}`);
               });
             }
           }
-          await fs6.promises.writeFile(sourceMarker, sourceHash, { encoding: "utf-8", mode: 384 });
+          await fs5.promises.writeFile(sourceMarker, sourceHash, { encoding: "utf-8", mode: 384 });
         }
         this.licenseClientPath = patchedClientPath;
         this.isLicenseClientPatched = true;
         const unityCommonDir = this.getUnityCommonDir();
-        const legacyLicenseFile = path4.join(unityCommonDir, `Unity_v${this.licenseVersion}.ulf`);
+        const legacyLicenseFile = path3.join(unityCommonDir, `Unity_v${this.licenseVersion}.ulf`);
         this.legacyLicense ??= { linkPath: legacyLicenseFile, commonDirectory: unityCommonDir, patchedDirectory };
-        await fs6.promises.mkdir(unityCommonDir, { recursive: true });
+        await fs5.promises.mkdir(unityCommonDir, { recursive: true });
         try {
-          await fs6.promises.symlink(path4.join(patchedDirectory, "Unity_lic.ulf"), legacyLicenseFile);
+          await fs5.promises.symlink(path3.join(patchedDirectory, "Unity_lic.ulf"), legacyLicenseFile);
         } catch (error2) {
           if (error2 && error2.code === "EEXIST") {
-            await fs6.promises.unlink(legacyLicenseFile);
-            await fs6.promises.symlink(path4.join(patchedDirectory, "Unity_lic.ulf"), legacyLicenseFile);
+            await fs5.promises.unlink(legacyLicenseFile);
+            await fs5.promises.symlink(path3.join(patchedDirectory, "Unity_lic.ulf"), legacyLicenseFile);
           } else {
             throw error2;
           }
@@ -28036,10 +28036,10 @@ ${patchedFiles.map((file) => `  > ${file}`).join("\n")}`);
         const redact = (text) => (0, utilities_1.redactSensitiveLiterals)(text, secrets);
         this.logger.startGroup(`\x1B[34m${this.licenseClientPath} ${redact(args.join(" "))}\x1B[0m`);
         const logOffset = await this.getClientLogSize();
-        await fs6.promises.access(this.licenseClientPath, fs6.constants.R_OK | fs6.constants.X_OK);
+        await fs5.promises.access(this.licenseClientPath, fs5.constants.R_OK | fs5.constants.X_OK);
         try {
           exitCode = await new Promise((resolve2, reject) => {
-            fs6.accessSync(this.licenseClientPath, fs6.constants.R_OK | fs6.constants.X_OK);
+            fs5.accessSync(this.licenseClientPath, fs5.constants.R_OK | fs5.constants.X_OK);
             const startedAt = Date.now();
             const child = (0, child_process_1.spawn)(this.licenseClientPath, args, {
               stdio: ["ignore", "pipe", "pipe"],
@@ -28136,7 +28136,7 @@ ${diagnostic}`;
        */
       async printClientLogProblems(offset, secrets, maxLines = 40) {
         try {
-          const content = await fs6.promises.readFile(_LicensingClient.ClientLogPath());
+          const content = await fs5.promises.readFile(_LicensingClient.ClientLogPath());
           const lines = content.subarray(offset).toString("utf-8").split(/\r?\n/).filter((line) => line.trim().length > 0).slice(-maxLines).map((line) => _LicensingClient.sanitizeLogLine(line, secrets));
           if (lines.length > 0) {
             this.logger.info(`Last lines the Unity Licensing Client logged (redacted):
@@ -28179,7 +28179,7 @@ ${lines.join("\n")}`);
       }
       async getClientLogSize() {
         try {
-          const stats = await fs6.promises.stat(_LicensingClient.ClientLogPath());
+          const stats = await fs5.promises.stat(_LicensingClient.ClientLogPath());
           return stats.size;
         } catch (error2) {
           if (error2.code === "ENOENT") {
@@ -28198,10 +28198,10 @@ ${lines.join("\n")}`);
         while (Date.now() < deadline) {
           let newChunk = "";
           try {
-            const stats = await fs6.promises.stat(logPath);
+            const stats = await fs5.promises.stat(logPath);
             if (stats.size > offset) {
               const length = stats.size - offset;
-              const handle = await fs6.promises.open(logPath, "r");
+              const handle = await fs5.promises.open(logPath, "r");
               try {
                 const buffer = Buffer.alloc(length);
                 await handle.read(buffer, 0, length, offset);
@@ -28391,15 +28391,15 @@ ${lines.join("\n")}`);
           return;
         }
         const { linkPath, commonDirectory, patchedDirectory } = this.legacyLicense;
-        const candidates = [path4.join(patchedDirectory, "Unity_lic.ulf"), path4.join(commonDirectory, "Unity_lic.ulf")];
-        const licensePath = candidates.find((candidate) => fs6.existsSync(candidate));
+        const candidates = [path3.join(patchedDirectory, "Unity_lic.ulf"), path3.join(commonDirectory, "Unity_lic.ulf")];
+        const licensePath = candidates.find((candidate) => fs5.existsSync(candidate));
         if (!licensePath) {
           this.logger.warn(`No Unity_lic.ulf was written to ${candidates.join(" or ")}`);
           return;
         }
-        await fs6.promises.rm(linkPath, { force: true });
-        await fs6.promises.symlink(licensePath, linkPath);
-        const licenseVersion = (await fs6.promises.readFile(licensePath, "utf-8")).match(/<LicenseVersion Value="([^"]+)"/)?.[1];
+        await fs5.promises.rm(linkPath, { force: true });
+        await fs5.promises.symlink(licensePath, linkPath);
+        const licenseVersion = (await fs5.promises.readFile(licensePath, "utf-8")).match(/<LicenseVersion Value="([^"]+)"/)?.[1];
         this.logger.info(`Linked ${linkPath} to ${licensePath} (license version ${licenseVersion ?? "unknown"})`);
       }
       async returnLicense(licenseType, token) {
@@ -28514,7 +28514,7 @@ Before the fallback: ${cliError}`, { cause: error2 });
     }
     async function logLicenseBinding() {
       try {
-        const content = await fs6.promises.readFile(GetLicenseFilePath(), "utf-8");
+        const content = await fs5.promises.readFile(GetLicenseFilePath(), "utf-8");
         const bindings = await new LicensingClient().GetMachineBindings();
         if (bindings.length > 0) {
           logging_1.Logger.instance.info(`The license file is bound to this machine's identity: ${bindings.some((binding) => content.includes(binding)) ? "yes" : "no"}`);
@@ -28556,7 +28556,7 @@ Before the fallback: ${cliError}`, { cause: error2 });
       if (process.env.CI !== "true" || !cliPath) {
         return;
       }
-      const cliDirectory = path4.dirname(cliPath);
+      const cliDirectory = path3.dirname(cliPath);
       const helpers = (await (0, process_tracker_1.FindOwnedProcesses)()).filter((proc) => (0, process_tracker_1.IsPathUnder)(proc.executablePath ?? proc.commandLine.split(" ")[0] ?? "", cliDirectory));
       await Promise.all(helpers.map((helper) => (0, utilities_1.KillProcess)(helper).catch(() => void 0)));
     }
@@ -28598,19 +28598,19 @@ ${error2}`);
     function GetLicenseFilePath() {
       switch (process.platform) {
         case "win32":
-          return path4.join(process.env.PROGRAMDATA || "C:\\ProgramData", "Unity", "Unity_lic.ulf");
+          return path3.join(process.env.PROGRAMDATA || "C:\\ProgramData", "Unity", "Unity_lic.ulf");
         case "darwin":
-          return path4.join("/Library", "Application Support", "Unity", "Unity_lic.ulf");
+          return path3.join("/Library", "Application Support", "Unity", "Unity_lic.ulf");
         default:
-          return path4.join(process.env.XDG_DATA_HOME || path4.join(os6.homedir(), ".local", "share"), "unity3d", "Unity", "Unity_lic.ulf");
+          return path3.join(process.env.XDG_DATA_HOME || path3.join(os5.homedir(), ".local", "share"), "unity3d", "Unity", "Unity_lic.ulf");
       }
     }
     async function activateFromLicenseFile(licenseFile) {
       const logger = logging_1.Logger.instance;
       const trimmed = licenseFile.trim();
       let content;
-      if (!trimmed.startsWith("<") && fs6.existsSync(trimmed)) {
-        content = await fs6.promises.readFile(trimmed, "utf-8");
+      if (!trimmed.startsWith("<") && fs5.existsSync(trimmed)) {
+        content = await fs5.promises.readFile(trimmed, "utf-8");
       } else if (trimmed.startsWith("<")) {
         content = trimmed;
       } else if (/\.ulf$/i.test(trimmed) || /^([A-Za-z]:[\\/]|[\\/~.])/.test(trimmed)) {
@@ -28627,10 +28627,10 @@ ${error2}`);
         return false;
       }
       logger.info("Activating from the cached license file...");
-      const tempDirectory = await fs6.promises.mkdtemp(path4.join(os6.tmpdir(), "unity-license-"));
-      const tempFile = path4.join(tempDirectory, "Unity_lic.ulf");
+      const tempDirectory = await fs5.promises.mkdtemp(path3.join(os5.tmpdir(), "unity-license-"));
+      const tempFile = path3.join(tempDirectory, "Unity_lic.ulf");
       try {
-        await fs6.promises.writeFile(tempFile, content, { encoding: "utf-8", mode: 384 });
+        await fs5.promises.writeFile(tempFile, content, { encoding: "utf-8", mode: 384 });
         try {
           const cli = await unity_cli_1.UnityCli.Get();
           const { exitCode, envelope } = await cli.RunJson(["license", "activate", "--file", tempFile], { timeoutMs: UNITY_CLI_LICENSE_TIMEOUT_MS });
@@ -28644,8 +28644,8 @@ ${error2}`);
 ${error2}`);
         }
         const licensePath = GetLicenseFilePath();
-        await fs6.promises.mkdir(path4.dirname(licensePath), { recursive: true });
-        await fs6.promises.copyFile(tempFile, licensePath);
+        await fs5.promises.mkdir(path3.dirname(licensePath), { recursive: true });
+        await fs5.promises.copyFile(tempFile, licensePath);
         const active = await new LicensingClient().GetActiveEntitlements();
         if (active.length > 0) {
           logger.info(`Successfully activated from the cached license file (${active.join(", ")})`);
@@ -28653,7 +28653,7 @@ ${error2}`);
         }
         return false;
       } finally {
-        await fs6.promises.rm(tempDirectory, { recursive: true, force: true });
+        await fs5.promises.rm(tempDirectory, { recursive: true, force: true });
       }
     }
     async function activateWithUnityCli(options) {
@@ -28792,7 +28792,7 @@ var require_unity_version = __commonJS({
     })();
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.UnityVersion = void 0;
-    var os6 = __importStar(require("os"));
+    var os5 = __importStar(require("os"));
     var logging_1 = require_logging();
     var semver_1 = require_semver2();
     var UnityVersion = class _UnityVersion {
@@ -28810,7 +28810,7 @@ var require_unity_version = __commonJS({
         this.version = version;
         this.changeset = changeset;
         this.semVer = _UnityVersion.createSemVer(version);
-        const resolvedArchitecture = architecture ?? (os6.arch() === "arm64" ? "ARM64" : "X86_64");
+        const resolvedArchitecture = architecture ?? (os5.arch() === "arm64" ? "ARM64" : "X86_64");
         this.architecture = resolvedArchitecture === "ARM64" && !this.isArmCompatible() ? "X86_64" : resolvedArchitecture;
       }
       static compare(a, b) {
@@ -29467,7 +29467,7 @@ var require_utils_gen = __commonJS({
     exports2.getValidRequestBody = getValidRequestBody;
     var pathSerializer_gen_1 = require_pathSerializer_gen();
     exports2.PATH_PARAM_RE = /\{[^{}]+\}/g;
-    var defaultPathSerializer = ({ path: path4, url: _url }) => {
+    var defaultPathSerializer = ({ path: path3, url: _url }) => {
       let url = _url;
       const matches = _url.match(exports2.PATH_PARAM_RE);
       if (matches) {
@@ -29486,7 +29486,7 @@ var require_utils_gen = __commonJS({
             name = name.substring(1);
             style = "matrix";
           }
-          const value = path4[name];
+          const value = path3[name];
           if (value === void 0 || value === null) {
             continue;
           }
@@ -29518,11 +29518,11 @@ var require_utils_gen = __commonJS({
       return url;
     };
     exports2.defaultPathSerializer = defaultPathSerializer;
-    var getUrl = ({ baseUrl, path: path4, query, querySerializer, url: _url }) => {
+    var getUrl = ({ baseUrl, path: path3, query, querySerializer, url: _url }) => {
       const pathUrl = _url.startsWith("/") ? _url : `/${_url}`;
       let url = (baseUrl ?? "") + pathUrl;
-      if (path4) {
-        url = (0, exports2.defaultPathSerializer)({ path: path4, url });
+      if (path3) {
+        url = (0, exports2.defaultPathSerializer)({ path: path3, url });
       }
       let search = query ? querySerializer(query) : "";
       if (search.startsWith("?")) {
@@ -31151,7 +31151,7 @@ var require_failure_markers = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.GRADLE_DOWNLOAD_FAILURE = exports2.TRANSIENT_FAILURE_MARKER = exports2.LICENSE_EXHAUSTED_MARKER = void 0;
     exports2.ClassifyFailure = ClassifyFailure2;
-    exports2.FindLicenseExhaustedLine = FindLicenseExhaustedLine2;
+    exports2.FindLicenseExhaustedLine = FindLicenseExhaustedLine;
     exports2.FindGradleDownloadLine = FindGradleDownloadLine;
     exports2.ReportFailure = ReportFailure;
     var logging_1 = require_logging();
@@ -31176,7 +31176,7 @@ var require_failure_markers = __commonJS({
       }
       return void 0;
     }
-    function FindLicenseExhaustedLine2(lines) {
+    function FindLicenseExhaustedLine(lines) {
       return lines.map((line) => line.trim()).find((line) => ClassifyFailure2(line) === exports2.LICENSE_EXHAUSTED_MARKER);
     }
     function FindGradleDownloadLine(lines) {
@@ -31256,8 +31256,8 @@ var require_unity_logging = __commonJS({
     exports2.stringDisplayWidth = stringDisplayWidth;
     exports2.formatActionTimelineTable = formatActionTimelineTable;
     exports2.TailLogFile = TailLogFile;
-    var fs6 = __importStar(require("fs"));
-    var path4 = __importStar(require("path"));
+    var fs5 = __importStar(require("fs"));
+    var path3 = __importStar(require("path"));
     var logging_1 = require_logging();
     var utilities_1 = require_utilities();
     var utp_1 = require_utp();
@@ -31455,7 +31455,7 @@ Full line: ${fullTelemetryLine}`;
     var MAX_STACK_FRAME_ANNOTATIONS = 5;
     var MAX_PLAIN_SCAN_ANNOTATIONS = 100;
     function normalizePathSlashes(filePath) {
-      return path4.normalize(filePath).replace(/\\/g, "/");
+      return path3.normalize(filePath).replace(/\\/g, "/");
     }
     function normalizeAnnotationPath(filePath, projectPath) {
       if (!filePath) {
@@ -31465,17 +31465,17 @@ Full line: ${fullTelemetryLine}`;
       if (!trimmed) {
         return {};
       }
-      const projectRootAbsolute = projectPath ? path4.resolve(projectPath) : void 0;
+      const projectRootAbsolute = projectPath ? path3.resolve(projectPath) : void 0;
       const normalizedProject = projectRootAbsolute ? normalizePathSlashes(projectRootAbsolute) : void 0;
-      const isAbsolute = path4.isAbsolute(trimmed);
-      const absoluteFile = normalizePathSlashes(isAbsolute ? trimmed : projectRootAbsolute ? path4.resolve(projectRootAbsolute, trimmed) : trimmed);
+      const isAbsolute = path3.isAbsolute(trimmed);
+      const absoluteFile = normalizePathSlashes(isAbsolute ? trimmed : projectRootAbsolute ? path3.resolve(projectRootAbsolute, trimmed) : trimmed);
       if (!normalizedProject) {
         return { absoluteFile, annotationFile: normalizePathSlashes(trimmed) };
       }
       if (!isFileUnderProjectPath(absoluteFile, normalizedProject)) {
         return { absoluteFile };
       }
-      const relative = normalizePathSlashes(path4.relative(normalizedProject, absoluteFile));
+      const relative = normalizePathSlashes(path3.relative(normalizedProject, absoluteFile));
       if (!relative || relative.startsWith("../")) {
         return { absoluteFile };
       }
@@ -32229,13 +32229,13 @@ ${errorSection}
       return output;
     }
     function buildUtpLogPath(logPath) {
-      const parsed = path4.parse(logPath);
+      const parsed = path3.parse(logPath);
       const utpFileName = `${parsed.name}-utp-json.log`;
-      return parsed.dir ? path4.join(parsed.dir, utpFileName) : utpFileName;
+      return parsed.dir ? path3.join(parsed.dir, utpFileName) : utpFileName;
     }
     async function writeUtpTelemetryLog(filePath, entries, logger) {
       try {
-        await fs6.promises.writeFile(filePath, `${JSON.stringify(entries, null, 2)}
+        await fs5.promises.writeFile(filePath, `${JSON.stringify(entries, null, 2)}
 `, "utf8");
       } catch (error2) {
         logger.warn(`Failed to write UTP telemetry log (${filePath}): ${error2}`);
@@ -32277,7 +32277,7 @@ ${errorSection}
         }
         telemetryFlushed = true;
         await writeUtpTelemetryLog(utpLogPath, telemetry, logger);
-        const parsed = path4.parse(logPath);
+        const parsed = path3.parse(logPath);
         logging_1.Logger.instance.CI_appendWorkflowSummary(parsed.name, telemetry, projectPath != null && projectPath !== "" ? { projectPath, additionalLogEntries: scannedLogEntries } : { additionalLogEntries: scannedLogEntries });
         if (testResults.length > 0) {
           const limit = logger.getMarkdownByteLimit("stdout");
@@ -32453,10 +32453,10 @@ ${stacktrace}`;
       }
       async function readNewLogContent() {
         try {
-          if (!fs6.existsSync(logPath)) {
+          if (!fs5.existsSync(logPath)) {
             return;
           }
-          const stats = await fs6.promises.stat(logPath);
+          const stats = await fs5.promises.stat(logPath);
           if (stats.size < lastSize) {
             lastSize = 0;
           }
@@ -32465,7 +32465,7 @@ ${stacktrace}`;
             const buffer = Buffer.alloc(bytesToRead);
             let fh;
             try {
-              fh = await fs6.promises.open(logPath, fs6.constants.O_RDONLY);
+              fh = await fs5.promises.open(logPath, fs5.constants.O_RDONLY);
               await fh.read(buffer, 0, bytesToRead, lastSize);
             } finally {
               await fh?.close();
@@ -32576,9 +32576,9 @@ var require_unity_editor = __commonJS({
     })();
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.UnityEditor = void 0;
-    var fs6 = __importStar(require("fs"));
-    var os6 = __importStar(require("os"));
-    var path4 = __importStar(require("path"));
+    var fs5 = __importStar(require("fs"));
+    var os5 = __importStar(require("os"));
+    var path3 = __importStar(require("path"));
     var logging_1 = require_logging();
     var unity_version_1 = require_unity_version();
     var child_process_1 = require("child_process");
@@ -32611,11 +32611,11 @@ var require_unity_editor = __commonJS({
        * @throws Will throw an error if the editor path is invalid or not executable.
        */
       constructor(editorPath, version) {
-        this.editorPath = path4.normalize(editorPath);
-        if (!fs6.existsSync(editorPath)) {
+        this.editorPath = path3.normalize(editorPath);
+        if (!fs5.existsSync(editorPath)) {
           throw new Error(`The Unity Editor path does not exist: ${editorPath}`);
         }
-        fs6.accessSync(editorPath, fs6.constants.X_OK);
+        fs5.accessSync(editorPath, fs5.constants.X_OK);
         this.editorRootPath = _UnityEditor.GetEditorRootPath(editorPath);
         if (!version) {
           const match = editorPath.match(/(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\w+)/);
@@ -32631,19 +32631,19 @@ var require_unity_editor = __commonJS({
           this.version = version;
         }
         this.autoAddNoGraphics = this.version.isGreaterThan("2018.0.0");
-        const hubMetaDataPath = path4.join(this.editorRootPath, "metadata.hub.json");
+        const hubMetaDataPath = path3.join(this.editorRootPath, "metadata.hub.json");
         try {
-          fs6.accessSync(hubMetaDataPath, fs6.constants.W_OK);
-          if (!fs6.existsSync(hubMetaDataPath)) {
+          fs5.accessSync(hubMetaDataPath, fs5.constants.W_OK);
+          if (!fs5.existsSync(hubMetaDataPath)) {
             const metadata = {
               productName: `Unity ${this.version.version.toString()}`,
               entitlements: [],
               releaseStream: "",
               isLTS: null
             };
-            fs6.writeFileSync(hubMetaDataPath, JSON.stringify(metadata), { encoding: "utf-8" });
+            fs5.writeFileSync(hubMetaDataPath, JSON.stringify(metadata), { encoding: "utf-8" });
           } else {
-            const metadataContent = fs6.readFileSync(hubMetaDataPath, { encoding: "utf-8" });
+            const metadataContent = fs5.readFileSync(hubMetaDataPath, { encoding: "utf-8" });
             const metadata = JSON.parse(metadataContent);
             if (!metadata.productName) {
               const newMetadata = {
@@ -32655,7 +32655,7 @@ var require_unity_editor = __commonJS({
                 }
                 newMetadata[key] = metadata[key];
               });
-              fs6.writeFileSync(hubMetaDataPath, JSON.stringify(newMetadata), { encoding: "utf-8" });
+              fs5.writeFileSync(hubMetaDataPath, JSON.stringify(newMetadata), { encoding: "utf-8" });
             }
           }
         } catch (error2) {
@@ -32946,7 +32946,7 @@ ${output}`);
           return line;
         }
         try {
-          return (0, failure_markers_1.FindGradleDownloadLine)((await fs6.promises.readFile(logPath, "utf-8")).split(/\r?\n/));
+          return (0, failure_markers_1.FindGradleDownloadLine)((await fs5.promises.readFile(logPath, "utf-8")).split(/\r?\n/));
         } catch (error2) {
           this.logger.debug(`Could not read ${logPath}: ${error2}`);
           return void 0;
@@ -32973,7 +32973,7 @@ ${shown.map((line) => `  ${line}`).join("\n")}` + (more > 0 ? `
           return;
         }
         try {
-          const lines = (await fs6.promises.readFile(logPath, "utf-8")).split(/\r?\n/).filter((line) => line.trim().length > 0);
+          const lines = (await fs5.promises.readFile(logPath, "utf-8")).split(/\r?\n/).filter((line) => line.trim().length > 0);
           const tail = lines.slice(-20);
           if (tail.length > 0) {
             this.logger.info(`No error lines found; the last ${tail.length} lines of ${logPath}:
@@ -33043,13 +33043,13 @@ ${tail.map((line) => `  ${line}`).join("\n")}`);
        * @returns The path to the Logs directory.
        */
       GetLogsDirectory(projectPath) {
-        const logsDir = projectPath !== void 0 ? path4.join(projectPath, "Builds", "Logs") : path4.join(process.env.GITHUB_WORKSPACE || process.cwd(), "Logs");
+        const logsDir = projectPath !== void 0 ? path3.join(projectPath, "Builds", "Logs") : path3.join(process.env.GITHUB_WORKSPACE || process.cwd(), "Logs");
         try {
-          fs6.accessSync(logsDir, fs6.constants.R_OK);
+          fs5.accessSync(logsDir, fs5.constants.R_OK);
         } catch (error2) {
           this.logger.debug(`Creating Logs Directory:
   > "${logsDir}"`);
-          fs6.mkdirSync(logsDir, { recursive: true });
+          fs5.mkdirSync(logsDir, { recursive: true });
         }
         return logsDir;
       }
@@ -33062,7 +33062,7 @@ ${tail.map((line) => `  ${line}`).join("\n")}`);
       GenerateLogFilePath(projectPath, prefix = void 0) {
         const logsDir = this.GetLogsDirectory(projectPath);
         const timestamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[-:]/g, ``).replace(/\..+/, ``);
-        return path4.join(logsDir, `${prefix ? prefix + "-" : ""}Unity-${timestamp}.log`);
+        return path3.join(logsDir, `${prefix ? prefix + "-" : ""}Unity-${timestamp}.log`);
       }
       /**
        * Resolves a writable Pulse/XDG runtime directory. CI runners often lack systemd-logind's `/run/user/$UID`
@@ -33072,12 +33072,12 @@ ${tail.map((line) => `  ${line}`).join("\n")}`);
         const fromEnv = process.env.XDG_RUNTIME_DIR?.trim();
         if (fromEnv && fromEnv.length > 0) {
           try {
-            await fs6.promises.mkdir(fromEnv, { recursive: true, mode: 448 });
+            await fs5.promises.mkdir(fromEnv, { recursive: true, mode: 448 });
           } catch (error2) {
             this.logger.debug(`Could not mkdir XDG_RUNTIME_DIR (${fromEnv}): ${error2}`);
           }
           try {
-            await fs6.promises.access(fromEnv, fs6.constants.W_OK);
+            await fs5.promises.access(fromEnv, fs5.constants.W_OK);
             return fromEnv;
           } catch {
             this.logger.debug(`XDG_RUNTIME_DIR from environment is not usable (${fromEnv}); falling back like unset.`);
@@ -33086,13 +33086,13 @@ ${tail.map((line) => `  ${line}`).join("\n")}`);
         const uid = typeof process.getuid === "function" ? process.getuid() : 1e3;
         const systemdUser = `/run/user/${uid}`;
         try {
-          await fs6.promises.access(systemdUser, fs6.constants.W_OK);
+          await fs5.promises.access(systemdUser, fs5.constants.W_OK);
           return systemdUser;
         } catch {
           this.logger.debug(`Using tmp XDG_RUNTIME_DIR (not using ${systemdUser}: missing or not writable).`);
         }
-        const fallback = path4.join(os6.tmpdir(), `unity-cli-xdg-runtime-${uid}`);
-        await fs6.promises.mkdir(fallback, { recursive: true, mode: 448 });
+        const fallback = path3.join(os5.tmpdir(), `unity-cli-xdg-runtime-${uid}`);
+        await fs5.promises.mkdir(fallback, { recursive: true, mode: 448 });
         return fallback;
       }
       async prepareLinuxAudioEnvironment() {
@@ -33134,16 +33134,16 @@ ${tail.map((line) => `  ${line}`).join("\n")}`);
         let editorRootPath = editorPath;
         switch (process.platform) {
           case "darwin":
-            editorRootPath = path4.join(editorPath, "../../../../");
+            editorRootPath = path3.join(editorPath, "../../../../");
             break;
           case "linux":
-            editorRootPath = path4.join(editorPath, "../../");
+            editorRootPath = path3.join(editorPath, "../../");
             break;
           case "win32":
-            editorRootPath = path4.join(editorPath, "../../");
+            editorRootPath = path3.join(editorPath, "../../");
             break;
         }
-        fs6.accessSync(editorRootPath, fs6.constants.R_OK);
+        fs5.accessSync(editorRootPath, fs5.constants.R_OK);
         return editorRootPath;
       }
       /**
@@ -33153,11 +33153,11 @@ ${tail.map((line) => `  ${line}`).join("\n")}`);
       static GetEditorLogsDirectory() {
         switch (process.platform) {
           case "win32":
-            return path4.join(process.env.LOCALAPPDATA || "", "Unity", "Editor");
+            return path3.join(process.env.LOCALAPPDATA || "", "Unity", "Editor");
           case "darwin":
-            return path4.join(process.env.HOME || "", "Library", "Logs", "Unity");
+            return path3.join(process.env.HOME || "", "Library", "Logs", "Unity");
           case "linux":
-            return path4.join(process.env.HOME || "", ".config", "unity3d", "Editor");
+            return path3.join(process.env.HOME || "", ".config", "unity3d", "Editor");
           default:
             throw new Error(`Unsupported platform: ${process.platform}`);
         }
@@ -33210,14 +33210,14 @@ var require_elf = __commonJS({
     })();
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.ClearExecutableStack = ClearExecutableStack;
-    var fs6 = __importStar(require("fs"));
+    var fs5 = __importStar(require("fs"));
     var ELF_MAGIC = 1179403647;
     var ELFCLASS64 = 2;
     var ELFDATA2LSB = 1;
     var PT_GNU_STACK = 1685382481;
     var PF_X = 1;
     async function ClearExecutableStack(filePath) {
-      const handle = await fs6.promises.open(filePath, "r+");
+      const handle = await fs5.promises.open(filePath, "r+");
       try {
         const header = Buffer.alloc(64);
         const { bytesRead } = await handle.read(header, 0, header.length, 0);
@@ -33309,9 +33309,9 @@ var require_editor_uninstall = __commonJS({
     exports2.EditorSearchDirectories = EditorSearchDirectories;
     exports2.FindEditorOnDisk = FindEditorOnDisk;
     var child_process_1 = require("child_process");
-    var fs6 = __importStar(require("fs"));
-    var os6 = __importStar(require("os"));
-    var path4 = __importStar(require("path"));
+    var fs5 = __importStar(require("fs"));
+    var os5 = __importStar(require("os"));
+    var path3 = __importStar(require("path"));
     var logging_1 = require_logging();
     var unity_installer_1 = require_unity_installer();
     exports2.DefaultEditorUninstallDeps = {
@@ -33321,8 +33321,8 @@ var require_editor_uninstall = __commonJS({
         child.once("error", reject);
         child.once("close", (code) => resolve2(code ?? 1));
       }),
-      exists: (target) => fs6.existsSync(target),
-      remove: (target) => fs6.promises.rm(target, { recursive: true, force: true, maxRetries: 5, retryDelay: 1e3 }),
+      exists: (target) => fs5.existsSync(target),
+      remove: (target) => fs5.promises.rm(target, { recursive: true, force: true, maxRetries: 5, retryDelay: 1e3 }),
       delay: (ms) => new Promise((resolve2) => setTimeout(resolve2, ms)),
       isRoot: () => typeof process.getuid === "function" && process.getuid() === 0
     };
@@ -33330,7 +33330,7 @@ var require_editor_uninstall = __commonJS({
       return /No editor found/i.test(output);
     }
     function EditorInstallRoot(editorPath, platform2 = process.platform) {
-      const p = platform2 === "win32" ? path4.win32 : path4.posix;
+      const p = platform2 === "win32" ? path3.win32 : path3.posix;
       const levels = platform2 === "darwin" ? 4 : 2;
       let root = p.normalize(editorPath);
       for (let i = 0; i < levels; i++) {
@@ -33339,7 +33339,7 @@ var require_editor_uninstall = __commonJS({
       return root;
     }
     function AssertEditorLayout(editorPath, platform2 = process.platform) {
-      const p = platform2 === "win32" ? path4.win32 : path4.posix;
+      const p = platform2 === "win32" ? path3.win32 : path3.posix;
       const parts = p.normalize(editorPath).split(/[\\/]+/);
       const tail = (count2) => parts.slice(-count2).join("/");
       const fold = (value) => platform2 === "win32" || platform2 === "darwin" ? value.toLowerCase() : value;
@@ -33350,12 +33350,12 @@ var require_editor_uninstall = __commonJS({
       }
     }
     function isVersionFolder(folder, platform2) {
-      const p = platform2 === "win32" ? path4.win32 : path4.posix;
+      const p = platform2 === "win32" ? path3.win32 : path3.posix;
       return /\d+\.\d+\.\d+/.test(p.basename(folder));
     }
     async function UninstallEditorFromDisk(editorPath, deps = exports2.DefaultEditorUninstallDeps, timeoutMs = 10 * 60 * 1e3) {
       const logger = logging_1.Logger.instance;
-      const p = deps.platform === "win32" ? path4.win32 : path4.posix;
+      const p = deps.platform === "win32" ? path3.win32 : path3.posix;
       AssertEditorLayout(editorPath, deps.platform);
       const root = EditorInstallRoot(editorPath, deps.platform);
       if (deps.platform === "win32") {
@@ -33398,39 +33398,39 @@ var require_editor_uninstall = __commonJS({
     function HubDataDirectory(platform2 = process.platform, env = process.env) {
       switch (platform2) {
         case "win32":
-          return path4.join(env.APPDATA || path4.join(os6.homedir(), "AppData", "Roaming"), "UnityHub");
+          return path3.join(env.APPDATA || path3.join(os5.homedir(), "AppData", "Roaming"), "UnityHub");
         case "darwin":
-          return path4.join(os6.homedir(), "Library", "Application Support", "UnityHub");
+          return path3.join(os5.homedir(), "Library", "Application Support", "UnityHub");
         default:
-          return path4.join(env.XDG_CONFIG_HOME || path4.join(os6.homedir(), ".config"), "UnityHub");
+          return path3.join(env.XDG_CONFIG_HOME || path3.join(os5.homedir(), ".config"), "UnityHub");
       }
     }
     function DefaultHubInstallPath(platform2 = process.platform, env = process.env) {
       switch (platform2) {
         case "win32":
-          return path4.join(env.ProgramFiles || "C:\\Program Files", "Unity", "Hub", "Editor");
+          return path3.join(env.ProgramFiles || "C:\\Program Files", "Unity", "Hub", "Editor");
         case "darwin":
           return "/Applications/Unity/Hub/Editor";
         default:
-          return path4.join(os6.homedir(), "Unity", "Hub", "Editor");
+          return path3.join(os5.homedir(), "Unity", "Hub", "Editor");
       }
     }
     function readJson(file) {
       try {
-        return JSON.parse(fs6.readFileSync(file, "utf-8"));
+        return JSON.parse(fs5.readFileSync(file, "utf-8"));
       } catch {
         return void 0;
       }
     }
     function EditorSearchDirectories(extra, hubDataDir = HubDataDirectory()) {
-      const secondary = readJson(path4.join(hubDataDir, "secondaryInstallPath.json"));
+      const secondary = readJson(path3.join(hubDataDir, "secondaryInstallPath.json"));
       const dirs = [...extra, typeof secondary === "string" ? secondary : void 0, DefaultHubInstallPath()];
       const seen = /* @__PURE__ */ new Set();
       return dirs.filter((dir) => {
         if (!dir) {
           return false;
         }
-        const key = path4.resolve(dir).toLowerCase();
+        const key = path3.resolve(dir).toLowerCase();
         if (seen.has(key)) {
           return false;
         }
@@ -33450,7 +33450,7 @@ var require_editor_uninstall = __commonJS({
         const architectures = (0, unity_installer_1.getExecutableArchitectures)(editorPath);
         return !architectures || architectures.some((a) => a.toLowerCase() === arch2);
       };
-      const hubList = readJson(path4.join(hubDataDir, "editors-v2.json"));
+      const hubList = readJson(path3.join(hubDataDir, "editors-v2.json"));
       for (const entry of Array.isArray(hubList?.data) ? hubList.data : []) {
         if (entry?.version !== version || arch2 && entry.architecture && entry.architecture.toLowerCase() !== arch2) {
           continue;
@@ -33468,7 +33468,7 @@ var require_editor_uninstall = __commonJS({
       ];
       for (const dir of searchDirs) {
         for (const folder of folders) {
-          const editorPath = (0, unity_installer_1.resolveEditorExecutable)(path4.join(dir, folder));
+          const editorPath = (0, unity_installer_1.resolveEditorExecutable)(path3.join(dir, folder));
           if (matches(editorPath)) {
             return editorPath;
           }
@@ -33528,18 +33528,18 @@ var require_hub_logs = __commonJS({
     exports2.SummarizeHubErrors = SummarizeHubErrors;
     exports2.ReportHubLogOnFailure = ReportHubLogOnFailure;
     exports2.EntriesOfLastInvocation = EntriesOfLastInvocation;
-    var fs6 = __importStar(require("fs"));
-    var path4 = __importStar(require("path"));
+    var fs5 = __importStar(require("fs"));
+    var path3 = __importStar(require("path"));
     var editor_uninstall_1 = require_editor_uninstall();
     var logging_1 = require_logging();
     var utilities_1 = require_utilities();
     var HUB_CLI_LOG_NAME = "cli-log.json";
     var MAX_TAIL_BYTES = 256 * 1024;
     var MAX_TAIL_LINES = 80;
-    var MAX_LINE_LENGTH2 = 1500;
+    var MAX_LINE_LENGTH = 1500;
     var SECRET_KEY_PATTERN = /token|password|passwd|secret|authorization|cookie|credential|api[-_]?key|session/i;
     function HubLogDirectory(platform2 = process.platform, env = process.env) {
-      return path4.join((0, editor_uninstall_1.HubDataDirectory)(platform2, env), "logs");
+      return path3.join((0, editor_uninstall_1.HubDataDirectory)(platform2, env), "logs");
     }
     function redactObject(value, depth = 0) {
       if (value === null || typeof value !== "object") {
@@ -33581,17 +33581,17 @@ var require_hub_logs = __commonJS({
     function FormatHubLogEntry(entry) {
       const line = `${entry.time} ${entry.level} ${entry.module} ${entry.message}`.trim();
       const safe = (0, utilities_1.SanitizeLogText)(line.replace(/[\r\n]+/g, " ")).replace(/::/g, ": :");
-      return safe.length > MAX_LINE_LENGTH2 ? `${safe.slice(0, MAX_LINE_LENGTH2)}...` : safe;
+      return safe.length > MAX_LINE_LENGTH ? `${safe.slice(0, MAX_LINE_LENGTH)}...` : safe;
     }
     function ReadHubLogTail(directory = HubLogDirectory(), maxLines = MAX_TAIL_LINES) {
-      const file = path4.join(directory, HUB_CLI_LOG_NAME);
+      const file = path3.join(directory, HUB_CLI_LOG_NAME);
       let fd;
       try {
-        fd = fs6.openSync(file, "r");
-        const size = fs6.fstatSync(fd).size;
+        fd = fs5.openSync(file, "r");
+        const size = fs5.fstatSync(fd).size;
         const length = Math.min(size, MAX_TAIL_BYTES);
         const buffer = Buffer.alloc(length);
-        fs6.readSync(fd, buffer, 0, length, size - length);
+        fs5.readSync(fd, buffer, 0, length, size - length);
         const lines = buffer.toString("utf-8").split(/\r?\n/);
         if (size > length) {
           lines.shift();
@@ -33602,7 +33602,7 @@ var require_hub_logs = __commonJS({
       } finally {
         if (fd !== void 0) {
           try {
-            fs6.closeSync(fd);
+            fs5.closeSync(fd);
           } catch {
           }
         }
@@ -33633,7 +33633,7 @@ var require_hub_logs = __commonJS({
         logger.warn(`No Unity Hub log was found in ${directory}`);
         return [];
       }
-      logger.startGroup(`Unity Hub log after "${command}" failed (${path4.join(directory, HUB_CLI_LOG_NAME)})`);
+      logger.startGroup(`Unity Hub log after "${command}" failed (${path3.join(directory, HUB_CLI_LOG_NAME)})`);
       for (const entry of entries) {
         logger.info(FormatHubLogEntry(entry));
       }
@@ -33724,8 +33724,8 @@ var require_install_disk = __commonJS({
     exports2.WindowsDriveRoots = WindowsDriveRoots;
     exports2.ChooseInstallRoot = ChooseInstallRoot;
     exports2.RunWithInstallPath = RunWithInstallPath;
-    var fs6 = __importStar(require("fs"));
-    var path4 = __importStar(require("path"));
+    var fs5 = __importStar(require("fs"));
+    var path3 = __importStar(require("path"));
     var GIB = 1024 * 1024 * 1024;
     exports2.EDITOR_BASE_BYTES = 10 * GIB;
     exports2.ANDROID_CHILD_MODULES_BYTES = 5 * GIB;
@@ -33752,17 +33752,17 @@ var require_install_disk = __commonJS({
       return total;
     }
     function FreeBytes(target) {
-      let current = path4.resolve(target);
+      let current = path3.resolve(target);
       for (let i = 0; i < 64; i++) {
-        if (fs6.existsSync(current)) {
+        if (fs5.existsSync(current)) {
           try {
-            const stats = fs6.statfsSync(current);
+            const stats = fs5.statfsSync(current);
             return Number(stats.bavail) * Number(stats.bsize);
           } catch {
             return void 0;
           }
         }
-        const parent = path4.dirname(current);
+        const parent = path3.dirname(current);
         if (parent === current) {
           return void 0;
         }
@@ -33770,7 +33770,7 @@ var require_install_disk = __commonJS({
       }
       return void 0;
     }
-    function WindowsDriveRoots(exists2 = fs6.existsSync) {
+    function WindowsDriveRoots(exists2 = fs5.existsSync) {
       const roots = [];
       for (let code = "C".charCodeAt(0); code <= "Z".charCodeAt(0); code++) {
         const root = `${String.fromCharCode(code)}:\\`;
@@ -33786,7 +33786,7 @@ var require_install_disk = __commonJS({
       if (currentFree === void 0 || currentFree >= needed) {
         return void 0;
       }
-      const currentRoot = path4.win32.parse(path4.win32.resolve(currentInstallPath)).root.toLowerCase();
+      const currentRoot = path3.win32.parse(path3.win32.resolve(currentInstallPath)).root.toLowerCase();
       let best;
       for (const root of roots) {
         if (root.toLowerCase() === currentRoot) {
@@ -33797,7 +33797,7 @@ var require_install_disk = __commonJS({
           best = { root, free: rootFree };
         }
       }
-      return best ? { installPath: path4.win32.join(best.root, "Unity", "Hub", "Editor"), currentFree, chosenFree: best.free } : void 0;
+      return best ? { installPath: path3.win32.join(best.root, "Unity", "Hub", "Editor"), currentFree, chosenFree: best.free } : void 0;
     }
     async function RunWithInstallPath(store, original, temporary, action, warn) {
       try {
@@ -33861,9 +33861,9 @@ var require_unity_installer = __commonJS({
     exports2.resolveEditorExecutable = resolveEditorExecutable;
     exports2.moveMacInstalledItem = moveMacInstalledItem;
     exports2.getExecutableArchitectures = getExecutableArchitectures;
-    var fs6 = __importStar(require("fs"));
-    var os6 = __importStar(require("os"));
-    var path4 = __importStar(require("path"));
+    var fs5 = __importStar(require("fs"));
+    var os5 = __importStar(require("os"));
+    var path3 = __importStar(require("path"));
     var crypto_1 = require("crypto");
     var child_process_1 = require("child_process");
     var logging_1 = require_logging();
@@ -34006,7 +34006,7 @@ timeout 1200 apt-get $APT_OPTS install -y --no-install-recommends xvfb libgtk2.0
        */
       async SetInstallPath(installPath) {
         const cli = await this.GetCli();
-        await cli.SetInstallPath(path4.resolve(installPath));
+        await cli.SetInstallPath(path3.resolve(installPath));
         this.installPathChosen = true;
       }
       /**
@@ -34037,10 +34037,10 @@ timeout 1200 apt-get $APT_OPTS install -y --no-install-recommends xvfb libgtk2.0
         } else {
           editorPath = await this.installCliEditor(resolvedVersion, modules, policy, options.rerunCommand);
         }
-        await fs6.promises.access(editorPath, fs6.constants.X_OK);
+        await fs5.promises.access(editorPath, fs5.constants.X_OK);
         await this.patchBeeBackend(editorPath);
         await this.patchLicensingClientStack(editorPath);
-        return new unity_editor_1.UnityEditor(path4.normalize(editorPath), resolvedVersion);
+        return new unity_editor_1.UnityEditor(path3.normalize(editorPath), resolvedVersion);
       }
       /**
        * Resolves a partial or changeset-less version to an exact release with its changeset.
@@ -34196,7 +34196,7 @@ ${result.stderr}`));
         }
         try {
           const current = await cli.GetInstallPath();
-          if (path4.resolve(current).toLowerCase() !== path4.resolve((0, editor_uninstall_1.DefaultHubInstallPath)()).toLowerCase()) {
+          if (path3.resolve(current).toLowerCase() !== path3.resolve((0, editor_uninstall_1.DefaultHubInstallPath)()).toLowerCase()) {
             return void 0;
           }
           const choice = (0, install_disk_1.ChooseInstallRoot)(current, (0, install_disk_1.EstimateInstallBytes)(moduleInfo, requestedModules, true), (0, install_disk_1.WindowsDriveRoots)());
@@ -34315,8 +34315,8 @@ ${result.stderr}`));
           return void 0;
         }
         const candidates = [
-          path4.join(installPath, `${unityVersion.version}-${unityVersion.architecture.toLowerCase()}`),
-          path4.join(installPath, unityVersion.version)
+          path3.join(installPath, `${unityVersion.version}-${unityVersion.architecture.toLowerCase()}`),
+          path3.join(installPath, unityVersion.version)
         ];
         for (const candidate of candidates) {
           const editorPath = resolveEditorExecutable(candidate);
@@ -34338,11 +34338,11 @@ ${result.stderr}`));
           this.logger.debug(`Falling back to the default editor install path: ${error2}`);
           switch (process.platform) {
             case "win32":
-              return path4.join(process.env.ProgramFiles || "C:\\Program Files", "Unity", "Hub", "Editor");
+              return path3.join(process.env.ProgramFiles || "C:\\Program Files", "Unity", "Hub", "Editor");
             case "darwin":
               return "/Applications/Unity/Hub/Editor";
             default:
-              return path4.join(os6.homedir(), "Unity", "Hub", "Editor");
+              return path3.join(os5.homedir(), "Unity", "Hub", "Editor");
           }
         }
       }
@@ -34357,7 +34357,7 @@ ${result.stderr}`));
         this.archiveVersion = unityVersion;
         this.archiveIntegrity = void 0;
         const installPath = await this.getLegacyInstallPath();
-        const installDir = path4.join(installPath, unityVersion.version);
+        const installDir = path3.join(installPath, unityVersion.version);
         const baseUrl = `https://download.unity3d.com/download_unity/${unityVersion.changeset}`;
         const moduleNames = this.getArchiveModuleNames(unityVersion, modules);
         switch (process.platform) {
@@ -34373,7 +34373,7 @@ ${result.stderr}`));
             }
             for (const moduleName of moduleNames) {
               const engineFolder = ARCHIVE_PLAYBACK_ENGINE_FOLDERS[moduleName] ?? `${moduleName}Support`;
-              if (fs6.existsSync(path4.join(installDir, "Editor", "Data", "PlaybackEngines", engineFolder))) {
+              if (fs5.existsSync(path3.join(installDir, "Editor", "Data", "PlaybackEngines", engineFolder))) {
                 continue;
               }
               this.logger.ci(`  > with module: ${moduleName}`);
@@ -34478,7 +34478,7 @@ ${result.stderr}`));
         }
         const installerPath = tempInstallerPath(".exe");
         await (0, utilities_1.DownloadFile)(url, installerPath, await this.getDownloadOptions(url));
-        this.logger.info(`Running ${path4.basename(url)}...`);
+        this.logger.info(`Running ${path3.basename(url)}...`);
         try {
           const exitCode = await new Promise((resolve2, reject) => {
             const child = (0, child_process_1.spawn)(installerPath, ["/S", `/D=${installDir}`], {
@@ -34490,10 +34490,10 @@ ${result.stderr}`));
             child.on("close", (code) => resolve2(code ?? 1));
           });
           if (exitCode !== 0) {
-            throw new Error(`${path4.basename(url)} failed with exit code ${exitCode}`);
+            throw new Error(`${path3.basename(url)} failed with exit code ${exitCode}`);
           }
         } finally {
-          await fs6.promises.rm(installerPath, { force: true });
+          await fs5.promises.rm(installerPath, { force: true });
         }
       }
       async installMacPackages(urls) {
@@ -34503,7 +34503,7 @@ ${result.stderr}`));
           try {
             await (0, utilities_1.Exec)("sudo", ["installer", "-pkg", pkgPath, "-target", "/"], { silent: true, showCommand: true });
           } finally {
-            await fs6.promises.rm(pkgPath, { force: true });
+            await fs5.promises.rm(pkgPath, { force: true });
           }
         }
       }
@@ -34511,39 +34511,39 @@ ${result.stderr}`));
        * Moves target support that macOS packages installed to /Applications/Unity/PlaybackEngines into an existing versioned editor.
        */
       async moveMacPlaybackEngines(targetPath) {
-        const sourcePath = path4.join("/Applications", "Unity", "PlaybackEngines");
-        if (!fs6.existsSync(sourcePath)) {
+        const sourcePath = path3.join("/Applications", "Unity", "PlaybackEngines");
+        if (!fs5.existsSync(sourcePath)) {
           throw new Error(`The module packages did not install anything into ${sourcePath}`);
         }
-        const destinationPath = path4.join(targetPath, "PlaybackEngines");
-        await fs6.promises.mkdir(destinationPath, { recursive: true });
-        await claimMacInstalledItem(path4.dirname(sourcePath), false);
+        const destinationPath = path3.join(targetPath, "PlaybackEngines");
+        await fs5.promises.mkdir(destinationPath, { recursive: true });
+        await claimMacInstalledItem(path3.dirname(sourcePath), false);
         await claimMacInstalledItem(sourcePath, true);
-        for (const item of await fs6.promises.readdir(sourcePath)) {
-          await moveMacInstalledItem(path4.join(sourcePath, item), path4.join(destinationPath, item));
+        for (const item of await fs5.promises.readdir(sourcePath)) {
+          await moveMacInstalledItem(path3.join(sourcePath, item), path3.join(destinationPath, item));
         }
-        await fs6.promises.rm(sourcePath, { recursive: true, force: true });
+        await fs5.promises.rm(sourcePath, { recursive: true, force: true });
       }
       /**
        * Moves an editor that a macOS package installed to /Applications/Unity into its versioned folder.
        */
       async moveMacApplicationsUnity(targetPath) {
-        const unityAppPath = path4.join("/Applications", "Unity");
-        if (!fs6.existsSync(path4.join(unityAppPath, "Unity.app"))) {
+        const unityAppPath = path3.join("/Applications", "Unity");
+        if (!fs5.existsSync(path3.join(unityAppPath, "Unity.app"))) {
           throw new Error("Failed to find /Applications/Unity/Unity.app after installation.");
         }
         this.logger.debug(`Moving ${unityAppPath} to ${targetPath}...`);
-        await fs6.promises.mkdir(targetPath, { recursive: true });
+        await fs5.promises.mkdir(targetPath, { recursive: true });
         await claimMacInstalledItem(unityAppPath, false);
-        for (const item of await fs6.promises.readdir(unityAppPath)) {
+        for (const item of await fs5.promises.readdir(unityAppPath)) {
           if (item === "Hub") {
             continue;
           }
-          const source = path4.join(unityAppPath, item);
+          const source = path3.join(unityAppPath, item);
           await claimMacInstalledItem(source, true);
-          await moveMacInstalledItem(source, path4.join(targetPath, item));
+          await moveMacInstalledItem(source, path3.join(targetPath, item));
         }
-        await fs6.promises.chmod(targetPath, 493);
+        await fs5.promises.chmod(targetPath, 493);
       }
       /**
        * Rejects versions and changesets that are not plain Unity release identifiers before they become URLs and paths.
@@ -34562,7 +34562,7 @@ ${result.stderr}`));
       async installLegacyEditor(unityVersion) {
         _UnityInstaller.assertArchiveVersion(unityVersion);
         const installPath = await this.getLegacyInstallPath();
-        const installDir = path4.join(installPath, `Unity ${unityVersion.version}`);
+        const installDir = path3.join(installPath, `Unity ${unityVersion.version}`);
         let editorPath = resolveEditorExecutable(installDir);
         if (editorPath) {
           return editorPath;
@@ -34585,8 +34585,8 @@ ${result.stderr}`));
                 throw new Error(`Failed to find mount point in hdiutil output: ${output}`);
               }
               mountPoint = mountPointMatch[0];
-              const pkgPath = path4.join(mountPoint, "Unity.pkg");
-              await fs6.promises.access(pkgPath, fs6.constants.R_OK);
+              const pkgPath = path3.join(mountPoint, "Unity.pkg");
+              await fs5.promises.access(pkgPath, fs5.constants.R_OK);
               await (0, utilities_1.Exec)("sudo", ["installer", "-pkg", pkgPath, "-target", "/", "-verboseR"], { silent: true, showCommand: true });
               await this.moveMacApplicationsUnity(installDir);
             } finally {
@@ -34595,7 +34595,7 @@ ${result.stderr}`));
                   await (0, utilities_1.Exec)("hdiutil", ["detach", mountPoint, "-quiet"], { silent: true, showCommand: true });
                 }
               } finally {
-                await fs6.promises.rm(installerPath, { force: true });
+                await fs5.promises.rm(installerPath, { force: true });
               }
             }
             break;
@@ -34638,7 +34638,7 @@ ${result.stderr}`));
           try {
             await (0, utilities_1.Exec)("sudo", ["dpkg", "-i", downloadPath]);
           } finally {
-            await fs6.promises.rm(downloadPath, { force: true });
+            await fs5.promises.rm(downloadPath, { force: true });
           }
         }
       }
@@ -34649,11 +34649,11 @@ ${result.stderr}`));
        */
       async patchBeeBackend(editorPath) {
         if (process.platform === "linux") {
-          const dataPath = path4.join(path4.dirname(editorPath), "Data");
-          const beeBackend = path4.join(dataPath, "bee_backend");
-          const dotBeeBackend = path4.join(dataPath, ".bee_backend");
+          const dataPath = path3.join(path3.dirname(editorPath), "Data");
+          const beeBackend = path3.join(dataPath, "bee_backend");
+          const dotBeeBackend = path3.join(dataPath, ".bee_backend");
           try {
-            await fs6.promises.link(beeBackend, dotBeeBackend);
+            await fs5.promises.link(beeBackend, dotBeeBackend);
           } catch (error2) {
             const code = error2.code;
             if (code === "ENOENT") {
@@ -34663,7 +34663,7 @@ ${result.stderr}`));
               throw error2;
             }
             try {
-              await fs6.promises.access(beeBackend);
+              await fs5.promises.access(beeBackend);
               return;
             } catch {
               this.logger.ci("Restoring the Bee Backend wrapper an earlier run did not finish...");
@@ -34683,9 +34683,9 @@ for ((i = 0; i < "\${#args[@]}"; ++i)); do
     esac
 done
 "$(dirname "$0")/.$(basename "$0")" "\${args[@]}"`;
-          const tempWrapper = path4.join(dataPath, `.bee_backend.${(0, crypto_1.randomUUID)()}.tmp`);
-          await fs6.promises.writeFile(tempWrapper, wrapperSource, { encoding: "utf-8", mode: 493, flag: "wx" });
-          await fs6.promises.rename(tempWrapper, beeBackend);
+          const tempWrapper = path3.join(dataPath, `.bee_backend.${(0, crypto_1.randomUUID)()}.tmp`);
+          await fs5.promises.writeFile(tempWrapper, wrapperSource, { encoding: "utf-8", mode: 493, flag: "wx" });
+          await fs5.promises.rename(tempWrapper, beeBackend);
         }
       }
       /**
@@ -34698,10 +34698,10 @@ done
         if (process.platform !== "linux") {
           return;
         }
-        const licensingPath = path4.join(path4.dirname(editorPath), "Data", "Resources", "Licensing");
+        const licensingPath = path3.join(path3.dirname(editorPath), "Data", "Resources", "Licensing");
         let entries;
         try {
-          entries = await fs6.promises.readdir(licensingPath, { recursive: true });
+          entries = await fs5.promises.readdir(licensingPath, { recursive: true });
         } catch (error2) {
           if (error2.code === "ENOENT") {
             return;
@@ -34709,7 +34709,7 @@ done
           throw error2;
         }
         for (const entry of entries.filter((name) => /\.so(\.\d+)*$/.test(name))) {
-          const library = path4.join(licensingPath, entry);
+          const library = path3.join(licensingPath, entry);
           try {
             if (await (0, elf_1.ClearExecutableStack)(library)) {
               this.logger.ci(`Cleared the executable stack flag on ${library}`);
@@ -34819,7 +34819,7 @@ done
        * @returns A map of Unity platform targets to their corresponding module identifiers for the current OS.
        */
       static GetPlatformTargetModuleMap() {
-        const osType = os6.type();
+        const osType = os5.type();
         switch (osType) {
           case "Linux":
             return {
@@ -34856,70 +34856,70 @@ done
     };
     exports2.UnityInstaller = UnityInstaller;
     function resolveEditorExecutable(location) {
-      if (!location || !fs6.existsSync(location)) {
+      if (!location || !fs5.existsSync(location)) {
         return void 0;
       }
-      if (fs6.statSync(location).isFile()) {
+      if (fs5.statSync(location).isFile()) {
         return location;
       }
       let candidates;
       switch (process.platform) {
         case "darwin":
           candidates = [
-            path4.join(location, "Unity.app", "Contents", "MacOS", "Unity"),
-            path4.join(location, "Contents", "MacOS", "Unity")
+            path3.join(location, "Unity.app", "Contents", "MacOS", "Unity"),
+            path3.join(location, "Contents", "MacOS", "Unity")
           ];
           break;
         case "win32":
           candidates = [
-            path4.join(location, "Editor", "Unity.exe"),
-            path4.join(location, "Unity.exe")
+            path3.join(location, "Editor", "Unity.exe"),
+            path3.join(location, "Unity.exe")
           ];
           break;
         default:
           candidates = [
-            path4.join(location, "Editor", "Unity"),
-            path4.join(location, "Unity")
+            path3.join(location, "Editor", "Unity"),
+            path3.join(location, "Unity")
           ];
           break;
       }
-      return candidates.find((candidate) => fs6.existsSync(candidate) && fs6.statSync(candidate).isFile());
+      return candidates.find((candidate) => fs5.existsSync(candidate) && fs5.statSync(candidate).isFile());
     }
     function tempInstallerPath(extension) {
-      return path4.join((0, utilities_1.GetTempDir)(), `unity-installer-${(0, crypto_1.randomUUID)()}${extension}`);
+      return path3.join((0, utilities_1.GetTempDir)(), `unity-installer-${(0, crypto_1.randomUUID)()}${extension}`);
     }
     async function claimMacInstalledItem(source, recursive) {
-      if (!(0, process_tracker_1.IsPathUnder)(source, path4.join("/Applications", "Unity"))) {
+      if (!(0, process_tracker_1.IsPathUnder)(source, path3.join("/Applications", "Unity"))) {
         throw new Error(`Refusing to take ownership of ${source}`);
       }
-      const { uid, gid } = os6.userInfo();
+      const { uid, gid } = os5.userInfo();
       await (0, utilities_1.Exec)("sudo", ["chown", ...recursive ? ["-R"] : [], "-h", `${uid}:${gid}`, source], { silent: true, showCommand: true });
       await (0, utilities_1.Exec)("sudo", ["chmod", ...recursive ? ["-R"] : [], "u+w", source], { silent: true, showCommand: true });
     }
     async function moveMacInstalledItem(source, destination) {
-      await fs6.promises.rm(destination, { recursive: true, force: true });
+      await fs5.promises.rm(destination, { recursive: true, force: true });
       try {
-        await fs6.promises.rename(source, destination);
+        await fs5.promises.rename(source, destination);
       } catch (error2) {
         if (error2.code !== "EXDEV") {
           throw error2;
         }
         await copyKeepingSymlinks(source, destination);
-        await fs6.promises.rm(source, { recursive: true, force: true });
+        await fs5.promises.rm(source, { recursive: true, force: true });
       }
     }
     async function copyKeepingSymlinks(source, destination) {
-      const stat2 = await fs6.promises.lstat(source);
+      const stat2 = await fs5.promises.lstat(source);
       if (stat2.isSymbolicLink()) {
-        await fs6.promises.symlink(await fs6.promises.readlink(source), destination);
+        await fs5.promises.symlink(await fs5.promises.readlink(source), destination);
       } else if (stat2.isDirectory()) {
-        await fs6.promises.mkdir(destination, { mode: stat2.mode & 4095 });
-        for (const entry of await fs6.promises.readdir(source)) {
-          await copyKeepingSymlinks(path4.join(source, entry), path4.join(destination, entry));
+        await fs5.promises.mkdir(destination, { mode: stat2.mode & 4095 });
+        for (const entry of await fs5.promises.readdir(source)) {
+          await copyKeepingSymlinks(path3.join(source, entry), path3.join(destination, entry));
         }
       } else {
-        await fs6.promises.copyFile(source, destination);
-        await fs6.promises.chmod(destination, stat2.mode & 4095);
+        await fs5.promises.copyFile(source, destination);
+        await fs5.promises.chmod(destination, stat2.mode & 4095);
       }
     }
     function getExecutableArchitectures(executablePath) {
@@ -34929,12 +34929,12 @@ done
       const cpuTypes = { 16777223: "X86_64", 16777228: "ARM64" };
       let header;
       try {
-        const fd = fs6.openSync(executablePath, "r");
+        const fd = fs5.openSync(executablePath, "r");
         try {
           header = Buffer.alloc(4096);
-          fs6.readSync(fd, header, 0, header.length, 0);
+          fs5.readSync(fd, header, 0, header.length, 0);
         } finally {
-          fs6.closeSync(fd);
+          fs5.closeSync(fd);
         }
       } catch {
         return void 0;
@@ -35186,8 +35186,8 @@ var require_dist2 = __commonJS({
 });
 
 // src/index.ts
-var fs5 = __toESM(require("fs"));
-var path3 = __toESM(require("path"));
+var fs4 = __toESM(require("fs"));
+var path2 = __toESM(require("path"));
 
 // node_modules/@actions/core/lib/command.js
 var os = __toESM(require("os"), 1);
@@ -35700,115 +35700,12 @@ function endGroup() {
 }
 
 // src/index.ts
-var import_unity_cli2 = __toESM(require_dist2());
-var import_failure_markers2 = __toESM(require_failure_markers());
-
-// src/editor-log.ts
-var fs3 = __toESM(require("fs"));
-var os5 = __toESM(require("os"));
-var path = __toESM(require("path"));
-var import_crypto = require("crypto");
-var import_string_decoder = require("string_decoder");
 var import_unity_cli = __toESM(require_dist2());
 var import_failure_markers = __toESM(require_failure_markers());
-var MAX_LINES = 200;
-var MAX_LINE_LENGTH = 4096;
-var MAX_TAIL_LENGTH = 256 * 1024;
-var CHUNK_SIZE = 64 * 1024;
-var CHUNK_OVERLAP = 64;
-function GetEditorLogFolders() {
-  try {
-    const temp = fs3.realpathSync.native(os5.tmpdir());
-    return fs3.readdirSync(temp).filter((name) => name.startsWith("unity-hub-cli-create-")).map((name) => path.join(temp, name));
-  } catch {
-    return void 0;
-  }
-}
-function PrintEditorLog(output, earlierFolders) {
-  const folder = earlierFolders && GetEditorLogFolders()?.find((f) => !earlierFolders.includes(f) && output.includes(path.basename(f)));
-  if (!folder) {
-    return void 0;
-  }
-  const logPath = path.join(folder, "Editor.log");
-  let log;
-  try {
-    log = readLog(logPath);
-  } catch (error2) {
-    warning(`Could not read the Unity editor log at ${logPath}: ${error2 instanceof Error ? error2.message : String(error2)}`);
-    return void 0;
-  }
-  const token = (0, import_crypto.randomUUID)();
-  startGroup(`Unity editor log, last ${log.tail.length} of ${log.total} lines: ${logPath}`);
-  info(`::stop-commands::${token}`);
-  info(log.tail.join("\n"));
-  info(`::${token}::`);
-  endGroup();
-  return log.marker;
-}
-function readLog(logPath) {
-  const tail = [];
-  let tailLength = 0;
-  let total = 0;
-  let marker = void 0;
-  const addLine = (text) => {
-    const line = (0, import_unity_cli.SanitizeLogText)(cutLine(text));
-    total++;
-    tail.push(line);
-    tailLength += Buffer.byteLength(line) + 1;
-    while (tail.length > MAX_LINES || tailLength > MAX_TAIL_LENGTH) {
-      tailLength -= Buffer.byteLength(tail.shift()) + 1;
-    }
-  };
-  const file = fs3.openSync(logPath, fs3.constants.O_RDONLY | (fs3.constants.O_NONBLOCK ?? 0));
-  try {
-    let remaining = verifyLog(file, logPath);
-    const decoder = new import_string_decoder.StringDecoder("utf8");
-    const chunk = Buffer.alloc(CHUNK_SIZE);
-    let overlap = "";
-    let pending = "";
-    let count;
-    while ((count = fs3.readSync(file, chunk, 0, Math.min(CHUNK_SIZE, remaining), null)) > 0) {
-      remaining -= count;
-      const text = decoder.write(chunk.subarray(0, count));
-      if ((0, import_failure_markers.FindLicenseExhaustedLine)((overlap + text).split("\n"))) {
-        marker = import_failure_markers.LICENSE_EXHAUSTED_MARKER;
-      }
-      overlap = (overlap + text).slice(-CHUNK_OVERLAP);
-      const lines = (pending + text).split("\n");
-      pending = lines.pop().slice(0, MAX_LINE_LENGTH + 1);
-      lines.forEach((line) => addLine(line.replace(/\r$/, "")));
-    }
-    if (pending) {
-      addLine(pending);
-    }
-  } finally {
-    fs3.closeSync(file);
-  }
-  return { tail, total, marker };
-}
-function verifyLog(file, logPath) {
-  const opened = fs3.fstatSync(file, { bigint: true });
-  const named = fs3.lstatSync(logPath, { bigint: true });
-  const folder = fs3.lstatSync(path.dirname(logPath));
-  if (!opened.isFile() || opened.nlink !== BigInt(1) || !named.isFile() || opened.ino !== named.ino || opened.dev !== named.dev) {
-    throw new Error("it is not a regular file with a single name");
-  }
-  if (!folder.isDirectory() || process.getuid && folder.uid !== process.getuid()) {
-    throw new Error("its folder is not a directory of this user");
-  }
-  return Number(opened.size);
-}
-function cutLine(line) {
-  if (line.length <= MAX_LINE_LENGTH) {
-    return line;
-  }
-  const start = line.slice(0, MAX_LINE_LENGTH);
-  return `${start.slice(0, Math.max(start.lastIndexOf(" "), start.lastIndexOf("	")) + 1)}[line cut]`;
-}
 
 // src/templates.ts
-var fs4 = __toESM(require("fs"));
-var path2 = __toESM(require("path"));
+var fs3 = __toESM(require("fs"));
+var path = __toESM(require("path"));
 function ParseTemplatePrefixes(input) {
   const prefixes = [];
   for (const entry of splitEntries(input).map((e) => e.trim()).filter((e) => e.length > 0)) {
@@ -35852,37 +35749,31 @@ function MatchTemplate(ids, prefixes) {
   return void 0;
 }
 function GetBundledTemplates(unityEditor) {
-  const editorRoot = path2.dirname(unityEditor.editorPath);
-  const templateDir = process.platform === "darwin" ? path2.join(path2.dirname(editorRoot), "Resources", "PackageManager", "ProjectTemplates") : path2.join(editorRoot, "Data", "Resources", "PackageManager", "ProjectTemplates");
+  const editorRoot = path.dirname(unityEditor.editorPath);
+  const templateDir = process.platform === "darwin" ? path.join(path.dirname(editorRoot), "Resources", "PackageManager", "ProjectTemplates") : path.join(editorRoot, "Data", "Resources", "PackageManager", "ProjectTemplates");
   debug(`Looking for templates in: ${templateDir}`);
-  if (!fs4.existsSync(templateDir) || !fs4.statSync(templateDir).isDirectory()) {
+  if (!fs3.existsSync(templateDir) || !fs3.statSync(templateDir).isDirectory()) {
     return [];
   }
   const templates = [];
-  for (const entry of fs4.readdirSync(templateDir, { withFileTypes: true })) {
+  for (const entry of fs3.readdirSync(templateDir, { withFileTypes: true })) {
     if (entry.isFile() && (entry.name.endsWith(".tgz") || entry.name.endsWith(".tar.gz"))) {
-      templates.push(path2.join(templateDir, entry.name));
+      templates.push(path.join(templateDir, entry.name));
     }
   }
   return templates;
 }
 function GetBundledTemplateId(templatePath) {
-  return path2.basename(templatePath).replace(/(?:-\d+\.\d+\.\d+[\w.-]*?)?\.(?:tgz|tar\.gz)$/, "");
+  return path.basename(templatePath).replace(/(?:-\d+\.\d+\.\d+[\w.-]*?)?\.(?:tgz|tar\.gz)$/, "");
 }
 
 // src/index.ts
-var CreateProjectError = class extends Error {
-  constructor(message, marker) {
-    super(message);
-    this.marker = marker;
-  }
-};
 async function main() {
   try {
     if (!process.env.UNITY_EDITOR_PATH) {
       throw new Error("UNITY_EDITOR_PATH environment variable must be set!");
     }
-    const unityEditor = new import_unity_cli2.UnityEditor(process.env.UNITY_EDITOR_PATH);
+    const unityEditor = new import_unity_cli.UnityEditor(process.env.UNITY_EDITOR_PATH);
     info(`Using Unity Editor at path:
   > ${unityEditor.editorPath}`);
     const prefixes = ParseTemplatePrefixes(getInput("template-name"));
@@ -35897,7 +35788,7 @@ async function main() {
     setOutput("project-path", projectPath);
   } catch (error2) {
     const message = error2 instanceof Error ? error2.message : String(error2);
-    const marker = (error2 instanceof CreateProjectError ? error2.marker : void 0) ?? (0, import_failure_markers2.ClassifyFailure)(message);
+    const marker = (0, import_failure_markers.ClassifyFailure)(message);
     if (marker) {
       notice(`Retryable failure: ${message}`, { title: marker });
     }
@@ -35905,7 +35796,7 @@ async function main() {
   }
 }
 async function createProject(unityEditor, projectDirectory, projectName, projectPath, prefixes) {
-  const cli = await import_unity_cli2.UnityCli.Get();
+  const cli = await import_unity_cli.UnityCli.Get();
   await registerEditor(cli, unityEditor);
   const templates = await cli.ListTemplates(unityEditor.version.version);
   startGroup("Available Unity Project Templates:");
@@ -35924,13 +35815,13 @@ async function createProject(unityEditor, projectDirectory, projectName, project
   > ${templateId}`);
   info(`Creating Unity project at:
   > ${projectPath}`);
-  await fs5.promises.mkdir(path3.resolve(projectDirectory), { recursive: true });
+  await fs4.promises.mkdir(path2.resolve(projectDirectory), { recursive: true });
   const args = [
     "projects",
     "create",
     projectName,
     "--path",
-    path3.resolve(projectDirectory),
+    path2.resolve(projectDirectory),
     "--editor-version",
     unityEditor.version.version,
     "--template",
@@ -35938,23 +35829,20 @@ async function createProject(unityEditor, projectDirectory, projectName, project
     "--no-cloud",
     "--non-interactive"
   ];
-  const earlierLogFolders = GetEditorLogFolders();
   const result = await cli.Run(args, { stream: true });
   if (result.exitCode !== 0) {
-    const output = `${result.stdout}
-${result.stderr}`.trim();
-    const marker = PrintEditorLog(output, earlierLogFolders);
-    throw new CreateProjectError(`unity ${args.join(" ")} failed with exit code ${result.exitCode}
-${output}`, marker);
+    throw new Error(`unity ${args.join(" ")} failed with exit code ${result.exitCode}
+${`${result.stdout}
+${result.stderr}`.trim()}`);
   }
-  if (!fs5.existsSync(path3.join(projectPath, "ProjectSettings", "ProjectVersion.txt"))) {
+  if (!fs4.existsSync(path2.join(projectPath, "ProjectSettings", "ProjectVersion.txt"))) {
     throw new Error(`The Unity CLI did not create a project at ${projectPath}`);
   }
 }
 async function registerEditor(cli, unityEditor) {
   const version = unityEditor.version.version;
   const { exitCode, envelope } = await cli.RunJson(["editors", "path", version]);
-  const registeredPath = exitCode === 0 && envelope?.success !== false ? (0, import_unity_cli2.FindAbsolutePath)(envelope?.data) : void 0;
+  const registeredPath = exitCode === 0 && envelope?.success !== false ? (0, import_unity_cli.FindAbsolutePath)(envelope?.data) : void 0;
   if (registeredPath) {
     debug(`Unity ${version} is registered at ${registeredPath}`);
     return;
@@ -35968,7 +35856,7 @@ async function createLegacyProject(unityEditor, projectPath, prefixes) {
   if (templates.length > 0) {
     startGroup("Bundled Unity Project Templates:");
     for (const template of templates) {
-      info(`  - ${path3.basename(template)}`);
+      info(`  - ${path2.basename(template)}`);
     }
     endGroup();
     const templateId = MatchTemplate(templates.map(GetBundledTemplateId), prefixes);
@@ -36005,7 +35893,7 @@ ${error2 instanceof Error ? error2.message : String(error2)}`);
 }
 function projectCreated(projectPath, logPath) {
   try {
-    return fs5.existsSync(path3.join(projectPath, "ProjectSettings", "ProjectVersion.txt")) && fs5.readFileSync(logPath, "utf8").includes("Batchmode quit successfully invoked");
+    return fs4.existsSync(path2.join(projectPath, "ProjectSettings", "ProjectVersion.txt")) && fs4.readFileSync(logPath, "utf8").includes("Batchmode quit successfully invoked");
   } catch {
     return false;
   }
